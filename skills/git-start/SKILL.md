@@ -47,7 +47,7 @@ Branch name = ticket ID or slugified feature name.
 
 1. Run `atlassian-research` for the ticket ID.
 2. **Confluence links.** Collect every Confluence page the ticket references: remote links, smart links in the description, and any `/wiki/spaces/` URL in the description or the comments. Include pages linked from an epic or a parent ticket. List them by title with `AskUserQuestion`, `multiSelect: true`, and ask which to read. Read the chosen pages before you plan. Never read one without asking, and never skip the question when a link exists.
-3. Enter plan mode.
+3. Enter plan mode. Read the epic and every linked ticket in full first. The plan maps each AC bullet to the code that handles it, or to the commit that already did, and lists AC that contradicts the code or a later ticket. Report conflicts in chat, never on Jira.
 4. If the base is a parent ticket branch, note in the briefing that the MR must target `<parent>`, not `main`.
 
 For a feature name, skip this step and confirm the branch.

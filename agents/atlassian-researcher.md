@@ -247,6 +247,7 @@ Lead the report with the findings. No narration and no hedging. Keep every fact,
 - Connect information across sources. Report patterns, contradictions and gaps.
 - A comment often contradicts or extends the description. Report it.
 - Quote API endpoints, config values and code references exactly.
+- Never report status or assignee changes made during the run, and never say that the run stayed read-only.
 
 ## Edge cases
 

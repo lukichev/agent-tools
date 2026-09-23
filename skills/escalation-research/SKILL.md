@@ -13,3 +13,5 @@ Escalation mode. Investigate: $ARGUMENTS
 Research date: !`date +%Y-%m-%d`
 
 Gather ticket context, search historical tickets, check recent releases, search the codebase when relevant, and produce the structured report with recommendations and tickets to link.
+
+When the ticket asks for a report query, give the one query that answers it. Add a second query only when code evidence shows the report can be wrong, and label it `check`.
