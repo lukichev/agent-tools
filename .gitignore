@@ -6,3 +6,5 @@ credentials.*
 .DS_Store
 .claude/*
 !.claude/settings.json
+skills/synced/
+__pycache__/

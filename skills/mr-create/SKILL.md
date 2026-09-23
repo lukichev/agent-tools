@@ -83,7 +83,7 @@ Use `mr-template.md` in this skill folder. Omit any section with nothing to add.
 
 ### Description Style
 
-Read `~/.claude/guides/asd-ste100.md` and write Summary, Details and Testing to those rules. This applies to a new description and to every bullet you edit on an existing one.
+Keep Summary, Details and Testing short and factual. This applies to a new description and to every bullet you edit on an existing one.
 
 | Section | Shape |
 |---------|-------|

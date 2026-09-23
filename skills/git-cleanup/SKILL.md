@@ -156,10 +156,17 @@ A memory is a candidate when it names at least one ticket and none of them is in
 grep -hoiE '[A-Z]{2,}-?[0-9]{4,}' <file> | tr -d '-' | tr '[:lower:]' '[:upper:]' | sort -u
 ```
 
-Two exclusions, read from the frontmatter `type:`:
+A research directory in `atlassian-researcher/` has no branch while its escalation is open, so age decides instead. It is a candidate when its newest file is older than 7 days, whatever `LIVE` holds:
+
+```bash
+[ -z "$(find <TICKET-ID>/ -type f -mtime -7)" ] && echo candidate
+```
+
+Exclusions:
 
 - `type: feedback` is never a candidate. A standing preference outlives its ticket.
 - A memory that names no ticket is never a candidate.
+- `atlassian-researcher/patterns/` is never a candidate. A pattern outlives its tickets.
 
 `.claude/` is git-ignored in most projects, so the delete has no undo. Confirm with `AskUserQuestion` as for a stash, defaulting to keep. List each candidate with its ticket ids and its `description:` line.
 

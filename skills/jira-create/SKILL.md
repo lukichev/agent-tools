@@ -17,6 +17,8 @@ disable-model-invocation: true
 3. After approval, create it via Atlassian MCP
 4. Return the new ticket ID
 
+To reformat an existing ticket with this template, draft only Summary (two sentences), AC (two items) and Steps to Reproduce (three or four steps). Leave out Dev Notes and the original description.
+
 ## Title Format
 
 ```
@@ -70,7 +72,7 @@ Mention an error tracking ID (a Sentry issue, for example) in Dev Notes when one
 
 ## Ticket Style
 
-Read `~/.claude/guides/asd-ste100.md` and write the title, Summary, AC, Steps to Reproduce, Dev Notes and QA to those rules. The reader is a developer who reads the ticket weeks later, with no context.
+The reader is a developer who reads the ticket weeks later, with no context. Keep every section short and factual.
 
 | Section | Shape |
 |---------|-------|

@@ -113,7 +113,7 @@ Example finding:
 
 ## Style
 
-Read `~/.claude/guides/asd-ste100.md` and write the report to those rules. One claim per finding, evidence before the conclusion, and no verdict without a `path:line`, a command or a named document.
+One claim per finding, evidence before the conclusion, and no verdict without a `path:line`, a command or a named document.
 
 ## Related Skills
 

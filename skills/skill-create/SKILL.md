@@ -88,7 +88,7 @@ Near 500 lines, move reference material into `references/` and say when to read 
 
 ### Prose the skill generates
 
-If the skill writes prose for a human (a comment, a description, a ticket, a report), point at `~/.claude/guides/asd-ste100.md`. Do not restate the rules. Add only limits specific to the artifact, such as a word cap or a section structure.
+If the skill writes prose for a human (a comment, a description, a ticket, a report), add only limits specific to the artifact, such as a word cap or a section structure.
 
 A skill that only runs commands or edits code needs no pointer.
 

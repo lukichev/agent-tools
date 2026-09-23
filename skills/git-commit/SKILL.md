@@ -12,9 +12,11 @@ Stage changed files and commit with a conventional commit message.
 
 1. Review the current state:
    ```bash
+   git branch --show-current
    git status
    git diff           # unstaged changes
    ```
+   If the branch does not belong to the ticket of the change, stop and ask the user before you stage anything. The branch can change mid-session.
    If anything is already staged, also run `git diff --staged`. Otherwise skip it (empty until step 3).
 2. Use `AskUserQuestion` to confirm:
    - Which files to stage (or all modified)
@@ -25,8 +27,6 @@ Stage changed files and commit with a conventional commit message.
 5. Show the message to the user, then commit.
 
 ## Commit Message Format
-
-Read `~/.claude/guides/asd-ste100.md` and write the subject and the body to those rules.
 
 ```
 type(scope): description, TICKET-ID

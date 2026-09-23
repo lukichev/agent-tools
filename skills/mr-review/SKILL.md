@@ -106,7 +106,7 @@ From step 1 data only. Do not re-fetch.
 
 ## Output
 
-Read `~/.claude/guides/asd-ste100.md` and write every line to those rules. A finding is the content `/mr-comment` posts, so it must already read as a postable comment.
+A finding is the content `/mr-comment` posts, so it must already read as a postable comment.
 
 Output exactly the blocks below, in this order.
 

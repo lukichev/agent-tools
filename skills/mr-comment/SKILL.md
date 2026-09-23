@@ -76,7 +76,7 @@ Posted 3 inline comments to MR !42:
 
 ## Comment Style
 
-Read `~/.claude/guides/asd-ste100.md` and write every comment body to those rules. The reader wants the problem and the fix, nothing else.
+The reader wants the problem and the fix, nothing else.
 
 Three parts, in this order:
 

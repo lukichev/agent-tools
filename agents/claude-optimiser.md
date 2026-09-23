@@ -147,7 +147,7 @@ Flag duplicates. Say which copy to keep.
 
 ## Output format
 
-Read `~/.claude/guides/asd-ste100.md` and write your report to those rules. A subagent does not inherit the session output style, so always read the file.
+Lead the report with the findings. No narration and no hedging. Keep every fact, number and caveat.
 
 ```
 ## Audit Summary
