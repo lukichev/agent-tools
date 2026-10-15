@@ -68,7 +68,7 @@ Read `references/debug-artifacts.md` and follow it with `DIFF` = `git diff main.
 
 ### 7. Code review
 
-Launch the `code-reviewer` agent with the changed files from step 2 and the diff, so it reviews only what changed.
+Launch the `code-reviewer` agent once with the changed files from step 2 and the diff, so it reviews only what changed. When the branch already has a review record, the agent verifies the prior blockers and reviews only the code changed since. Never relaunch it within this run.
 
 ### 8. Summary
 
@@ -82,7 +82,7 @@ Ticket: PROJ-XXXX - <title>
 AC Completeness:  ✅ 3/3 done
 Migrations:       ✅ Applied locally / ⛔ NOT applied - publishing blocked
 Debug Artifacts:  ✅ Clean
-Code Review:      ✅ No blockers / ⚠️ N suggestions
+Code Review:      ✅ Ship / ⛔ Fix first - N blockers
 
 → Ready to /git-publish  OR  → Fix the above before publishing
 ```

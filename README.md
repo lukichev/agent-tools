@@ -35,7 +35,7 @@ Most agents and skills read the target project's `CLAUDE.md`. Document the tech 
 
 | Agent | Purpose |
 |-------|---------|
-| `code-reviewer` | Review of a diff: bugs, security, performance, architecture, style. Run after code changes |
+| `code-reviewer` | One-pass review of a diff with a Ship or Fix first verdict. A relaunch on the same branch verifies prior blockers and reviews only the new delta. Quality checks on request |
 | `atlassian-researcher` | Research a ticket or topic across Jira and Confluence. Escalation mode adds history, regressions and recommendations |
 | `claude-optimiser` | Audit CLAUDE.md, agents, skills, hooks, settings and model selection |
 

@@ -172,6 +172,8 @@ Exclusions:
 
 On approval, per memory: delete the file or the `<TICKET-ID>/` directory, delete its line from that agent's `MEMORY.md`, then clear dead links with `grep -rn "\[\[<deleted-name>\]\]" .claude/agent-memory/`. Never delete `MEMORY.md` itself.
 
+The `code-reviewer` agent keeps one review record per branch in `$(git rev-parse --git-common-dir)/code-review/<branch>.md`, with `/` in the branch name replaced by `-`. Delete each record whose branch no longer exists. A record is review state, not a memory, so it needs no confirmation.
+
 ## Summary
 
 Close with a table of every item and its disposition:
