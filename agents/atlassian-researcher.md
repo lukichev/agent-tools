@@ -95,7 +95,7 @@ Also search Confluence for troubleshooting docs, runbooks, architecture pages, a
 
 ### E4 - Production log queries (for the operator)
 
-A subagent cannot read prod logs. Do not try `gcloud`. Write the queries that the operator runs with `/logs-sweep` in the main session, and mark every finding that depends on them as Unknown until the operator supplies the result.
+A subagent cannot read prod logs. Do not try `gcloud`. Write the queries that the operator runs with `/logs-sweep` in the main session, and mark every finding that depends on them as Hypothesis until the operator supplies the result.
 
 Skip the phase when the ticket reports no production behavior, for example a feature request or a contract question. Cloud Logging keeps 30 days. When the incident time is older than 30 days, say so and skip the phase.
 

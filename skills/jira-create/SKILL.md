@@ -17,7 +17,7 @@ disable-model-invocation: true
 3. After approval, create it via Atlassian MCP
 4. Return the new ticket ID
 
-To reformat an existing ticket with this template, draft only Summary (two sentences), AC (two items) and Steps to Reproduce (three or four steps). Leave out Dev Notes and the original description.
+To reformat an existing ticket with this template, draft only Summary (two sentences) and AC (two items). Add Steps to Reproduce (three or four steps) only for a bug. Leave out Dev Notes and the original description.
 
 ## Title Format
 
@@ -40,7 +40,7 @@ Start from `ticket-template.md` in this skill folder (Summary + AC):
 
 | Placeholder | Replace with |
 |-------------|--------------|
-| `{{SUMMARY}}` | 1-2 sentences explaining the fix or change |
+| `{{SUMMARY}}` | 1-2 sentences on how the feature should work once the ticket is done |
 | `{{AC_ITEM_N}}` | Acceptance criterion |
 | `{{AC_DETAIL}}` | Sub-detail if needed |
 
@@ -48,7 +48,7 @@ Start from `ticket-template.md` in this skill folder (Summary + AC):
 
 Add after the AC, only when relevant.
 
-**Steps to Reproduce** - for a Bug when the steps are known:
+**Steps to Reproduce** - only for a bug, when the steps are known. Omit for stories and tasks:
 ```
 ## Steps to Reproduce
 
@@ -81,6 +81,16 @@ The reader is a developer who reads the ticket weeks later, with no context. Kee
 | AC item | 1-2 sentences, one observable behavior |
 | Steps | One imperative action per step |
 | Dev Notes | One sentence for the root cause, one for the solution |
+
+The Summary states how the feature should work, not how it works now. In a bug ticket, the current behavior goes in Steps to Reproduce. Describe the current behavior in the Summary only when the ticket exists to explain it.
+
+Bad:
+
+> The export job times out for files over 100 MB.
+
+Good:
+
+> The export job finishes for files up to 1 GB.
 
 Each AC is testable on its own and describes one observable behavior. "X works like before" and "No regressions" are not AC.
 

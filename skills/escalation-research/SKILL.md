@@ -4,7 +4,7 @@ description: Research an escalation or issue ticket, find related historical tic
 argument-hint: "<ticket ID, e.g. PROJ-1234>"
 context: fork
 agent: atlassian-researcher
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Escalation Research
@@ -14,4 +14,8 @@ Research date: !`date +%Y-%m-%d`
 
 Gather ticket context, search historical tickets, check recent releases, search the codebase when relevant, and produce the structured report with recommendations and tickets to link.
 
-When the ticket asks for a report query, give the one query that answers it. Add a second query only when code evidence shows the report can be wrong, and label it `check`.
+Output contract:
+- Open with the verdict: the root cause or the leading hypothesis, in at most 2 sentences.
+- Label every claim **Verified** (name the log line, code path, query result or ticket behind it) or **Hypothesis**.
+- Give at most one SQL query unless the user asks for more. Add a second only when code evidence shows the first can be wrong, and label it `check`.
+- End with a paste-ready CS note. Target 5 lines or fewer; go longer only when the facts need it.

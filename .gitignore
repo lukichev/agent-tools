@@ -7,4 +7,5 @@ credentials.*
 .claude/*
 !.claude/settings.json
 skills/synced/
+skills/.trash/
 __pycache__/
