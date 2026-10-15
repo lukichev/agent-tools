@@ -79,6 +79,7 @@ Most agents and skills read the target project's `CLAUDE.md`. Document the tech 
 | `/postman-export` | Postman collection from the endpoints on the current branch |
 | `/skill-create` | Create a skill or improve an existing one |
 | `/session-name` | Compose the `[TICKET-123] Brief description` session name and put the `/rename` line on the clipboard |
+| `/warp-session` | Open a new Claude session in Warp, split beside the current pane or in a new tab, with an optional name, prompt and claude flags. macOS only |
 
 ## Guides
 
