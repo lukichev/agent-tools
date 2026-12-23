@@ -56,7 +56,7 @@ Display as `N behind`, or `up to date` when 0.
 
 Find the questions that wait for your reply. A question you asked that has no answer from others is not in scope.
 
-**Ticket key.** Follow `~/.claude/guides/ticket-id.md` for a merge request, and never ask. No key: show `n/a` in the Jira column and skip this step for that MR.
+**Ticket key.** Follow `~/.claude/skills/_shared/ticket-id.md` for a merge request, and never ask. No key: show `n/a` in the Jira column and skip this step for that MR.
 
 **Tools.** Read `~/.claude/guides/atlassian-mcp.md`. Use the prefix the session lists: `mcp__atlassian__` first, else `mcp__claude_ai_Atlassian_MCP__`. The tools are deferred. Load them once, with `<prefix>` replaced:
 ```

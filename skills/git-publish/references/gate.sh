@@ -14,13 +14,7 @@ pass() { printf 'PASS %s\n' "$1"; }
 info() { printf 'INFO %s\n' "$1"; }
 wants() { case " $checks " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
-snap() {
-  idx=$(mktemp)
-  cp "$(git rev-parse --git-dir)/index" "$idx"
-  GIT_INDEX_FILE="$idx" git add -A -- . ':(exclude,glob)**/.claude/agent-memory/**' >/dev/null 2>&1
-  GIT_INDEX_FILE="$idx" git write-tree
-  rm -f "$idx"
-}
+snap() { sh "$HOME/.claude/skills/ready-check/references/snap.sh"; }
 
 rating_scan() {
   awk '

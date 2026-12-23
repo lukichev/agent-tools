@@ -26,14 +26,14 @@ sh ~/.claude/skills/git-publish/references/gate.sh <TICKET>
 
 `<TICKET>` is the ticket ID in the branch name, or `-` when there is none. The script is deterministic: it checks the `/qa-test` report (no ❌, every ❓ accepted, the fingerprint still matches the code), that the code review is current for this tree, and that the diff adds no debug code. It costs no model turns.
 
-- A `FAIL review` line that says the code changed since the last review: launch the `code-reviewer` agent once, briefed as `~/.claude/guides/agent-brief.md` (Reviewer) lays out, with `AC rating: skip`. It verifies the prior blockers and reviews only the delta since its record. Then run the gate again. A review that returns Fix first stops the publish.
+- A `FAIL review` line that says the code changed since the last review: launch the `code-reviewer` agent once, briefed as `~/.claude/skills/_shared/agent-brief.md` (Reviewer) lays out, with `AC rating: skip`. It verifies the prior blockers and reviews only the delta since its record. Then run the gate again. A review that returns Fix first stops the publish.
 - Any other `FAIL` line (a ❌, a stale QA report): stop and list each failing check with the fix it names. A stale QA report needs `/qa-test`, which re-tests only the lines the new changes touch. Continue only when the user says to publish anyway.
 - An `ASK` line (no QA report, no review record, a ❓ nobody accepted, debug-looking lines): show each entry and ask with `AskUserQuestion` whether to continue or stop. For a ❓ the user lets through, write `ℹ️ Accepted: <their reason>` under that line in the report, so `/qa-post` and the next gate pass it.
 - Exit 0: continue. An `INFO qa-posted` line goes into the summary as a reminder to run `/qa-post`.
 
 ### 2. Draft and approve once
 
-Collect without asking: the ticket ID (follow `~/.claude/guides/ticket-id.md`), the files (every changed and untracked file that `sh ~/.claude/skills/ready-check/references/diff.sh --name-only` lists, minus ignored ones) and the commit type from the diff. Ask only for a value you cannot derive: no ticket ID found, a type that is not obvious, or a changed file that looks unrelated to the ticket.
+Collect without asking: the ticket ID (follow `~/.claude/skills/_shared/ticket-id.md`), the files (every changed and untracked file that `sh ~/.claude/skills/ready-check/references/diff.sh --name-only` lists, minus ignored ones) and the commit type from the diff. Ask only for a value you cannot derive: no ticket ID found, a type that is not obvious, or a changed file that looks unrelated to the ticket.
 
 Draft, then show together:
 - the commit message in the `/git-commit` format
@@ -69,7 +69,7 @@ Only when the user said yes in step 2 and the MR exists. Read `~/.claude/skills/
 
 ### 8. Summary
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## Git Publish - PROJ-1234

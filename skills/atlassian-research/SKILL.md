@@ -10,5 +10,3 @@ agent: atlassian-researcher
 
 Research: $ARGUMENTS
 Research date: !`date +%Y-%m-%d`
-
-Skip Confluence unless the user said "include Confluence", "check docs", or "full research".

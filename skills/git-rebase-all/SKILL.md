@@ -75,7 +75,7 @@ Each subagent prompt must be self-contained.
 
 ### 6. Report
 
-Print `## Git Rebase All - <n> MRs`, a status line (`<n> rebased, <n> conflicts resolved, <n> failed, <n> skipped`) and the table below as a markdown table, by `~/.claude/guides/output-style.md`:
+Print `## Git Rebase All - <n> MRs`, a status line (`<n> rebased, <n> conflicts resolved, <n> failed, <n> skipped`) and the table below as a markdown table, by `~/.claude/skills/_shared/output-style.md`:
 
 ```
 | MR    | Branch    | Target    | Wave | Reason          | Result                  |

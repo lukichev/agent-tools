@@ -11,8 +11,6 @@ agent: atlassian-researcher
 Escalation mode. Investigate: $ARGUMENTS
 Research date: !`date +%Y-%m-%d`
 
-Gather ticket context, search historical tickets, check recent releases, search the codebase when relevant, and produce the structured report with recommendations and tickets to link.
-
 Output contract:
 - Open with the verdict: the root cause or the leading hypothesis, in at most 2 sentences.
 - Label every claim **Verified** (name the log line, code path, query result or ticket behind it) or **Hypothesis**.

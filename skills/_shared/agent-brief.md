@@ -21,7 +21,7 @@ Started through `mcp__ccd_session__start_session` by `/qa-test` and `/qa-deploy`
 
 The calling session only starts or reuses the nested session. The skill's own Claude desktop app section says when this applies and what the skill adds.
 
-1. Detect the ticket ID by `~/.claude/guides/ticket-id.md`. Run no workflow step of the skill here.
+1. Detect the ticket ID by `~/.claude/skills/_shared/ticket-id.md`. Run no workflow step of the skill here.
 2. Note the time (`date +%s`). Then look for the ticket's session before starting one. Call `mcp__ccd_session_mgmt__list_sessions` with `include_archived: true` and `limit: 100`, not `linked`: a rerun often comes from a different session than the one that started it. The match is the exact TITLE; the list is newest first, so take the first match. Then:
    - **No match:** go to step 3.
    - **Match with `state` `working` or `needs_input`:** the session is mid-run or waiting for the user. Send nothing and start nothing. Link it, say which, and end the turn.

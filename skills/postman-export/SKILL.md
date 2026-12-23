@@ -52,11 +52,11 @@ For each referenced DTO, schema, or model class:
 
 ### 5. Write the Collection
 
-Write to `.claude/scratch/<TICKET>/<BRANCH-NAME>.postman_collection.json`. `<TICKET>` is the ticket ID from `~/.claude/guides/ticket-id.md`, else the branch name. Never ask.
+Write to `.claude/scratch/<TICKET>/<BRANCH-NAME>.postman_collection.json`. `<TICKET>` is the ticket ID from `~/.claude/skills/_shared/ticket-id.md`, else the branch name. Never ask.
 
 ### 6. Output
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## Postman Export - PROJ-1234

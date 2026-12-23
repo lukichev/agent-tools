@@ -1,6 +1,6 @@
 # Ticket Snapshot
 
-Shared by `git-start`, `code-check`, `qa-test`, `mr-create`, `qa-deploy` and `qa-post`. The ticket is fetched once and written to a file. Every later step reads the file, so a workflow of five skills makes one full fetch instead of five.
+Shared by every skill of the ticket flow. The ticket is fetched once and written to a file. Every later step reads the file, so the flow makes one full fetch.
 
 ## Location
 

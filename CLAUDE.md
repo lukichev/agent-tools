@@ -6,6 +6,7 @@ Reusable Claude Code agents, skills and guides. Symlinked into a project's `.cla
 
 - `agents/` - code-reviewer, atlassian-researcher, claude-optimiser
 - `skills/` - `git-` prefix for git, `mr-` prefix for merge requests. `skills/synced/` holds skills synced from claude.ai and stays out of git
+- `skills/_shared/` - files that several skills read: ticket ID, ticket snapshot, ticket flow, agent brief, output style. It holds no skill of its own
 - `guides/` - code style guides (Angular 21, NestJS, Python 3.10+, Flutter/Dart), the `glab` API guide and the Atlassian MCP v2 guide. Point at a guide from a project `CLAUDE.md`, never `@import` it: an import loads the full guide every session
 
 ## Writing style

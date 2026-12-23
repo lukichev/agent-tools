@@ -36,9 +36,9 @@ glab mr list --source-branch "$(git branch --show-current)"
 A caller that passes an approved title and description (`/git-publish`): skip items 1 to 5 and create the MR with them in item 6.
 
 1. Gather with `AskUserQuestion`:
-   - **Ticket ID** (follow `~/.claude/guides/ticket-id.md`). Optional.
+   - **Ticket ID** (follow `~/.claude/skills/_shared/ticket-id.md`). Optional.
    - **Testing details** for the description. Skip when the `/qa-test` report exists (see `{{TESTING}}`).
-2. If a ticket ID exists, read `~/.claude/guides/ticket-snapshot.md` and load the ticket snapshot. Use:
+2. If a ticket ID exists, read `~/.claude/skills/_shared/ticket-snapshot.md` and load the ticket snapshot. Use:
    - Summary: description context
    - Description: Details section
    - Acceptance criteria: Testing verification
@@ -91,7 +91,7 @@ Called by `/git-publish`: skip items 4 and 5. It posts the message to Slack itse
 
 ## Output
 
-Print it by `~/.claude/guides/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
+Print it by `~/.claude/skills/_shared/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
 
 ```markdown
 ## MR Create - PROJ-1234

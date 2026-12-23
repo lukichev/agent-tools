@@ -81,7 +81,7 @@ Try to refute each finding. Drop or downgrade the ones that fail. Look hardest a
 
 ## Report
 
-Print the report in the terminal, headed `## Jira Roast - <TICKET>` and in the order below, by `~/.claude/guides/output-style.md`:
+Print the report in the terminal, headed `## Jira Roast - <TICKET>` and in the order below, by `~/.claude/skills/_shared/output-style.md`:
 
 1. **Verdict** - one line from the table below. List secondary verdicts after it.
 2. **Findings** - numbered, strongest first. Each gives the claim, the evidence at `path:line`, and the conclusion. Max 3 sentences.

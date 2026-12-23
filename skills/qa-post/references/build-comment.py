@@ -232,7 +232,7 @@ def image_width(directory, name):
     return 40 if width < 480 else 60
 
 
-def render_evidence_html(groups, directory, uploads, dry_run):
+def render_evidence_html(groups, directory, uploads):
     out = []
     missing = []
     for group in groups:
@@ -241,8 +241,6 @@ def render_evidence_html(groups, directory, uploads, dry_run):
         if group["kind"] == "image":
             name = group["value"]
             entry = uploads.get(name)
-            if entry is None and dry_run:
-                entry = {"id": "FILE_ID", "collection": "COLLECTION"}
             if entry is None:
                 missing.append(name)
                 continue
@@ -342,7 +340,6 @@ def main():
     parser.add_argument("--baseline", default="auto")
     parser.add_argument("--heading", action="append")
     parser.add_argument("--uploads")
-    parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--text", action="store_true")
     parser.add_argument("--list-images", action="store_true")
     parser.add_argument("--set-posted")
@@ -388,7 +385,7 @@ def main():
         if kind == "list":
             out.append(render_list_html(data))
         else:
-            rendered, gone = render_evidence_html(data, directory, uploads, args.dry_run)
+            rendered, gone = render_evidence_html(data, directory, uploads)
             out.append(rendered)
             missing.extend(gone)
     if missing:

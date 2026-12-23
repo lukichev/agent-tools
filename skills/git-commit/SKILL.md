@@ -20,7 +20,7 @@ Stage changed files and commit with a conventional commit message.
    If anything is already staged, also run `git diff --staged --stat`. Otherwise skip it (empty until step 3).
 2. Use `AskUserQuestion` to confirm:
    - Which files to stage (or all modified)
-   - Ticket ID (follow `~/.claude/guides/ticket-id.md`)
+   - Ticket ID (follow `~/.claude/skills/_shared/ticket-id.md`)
    - Type override if not obvious from the diff (fix/feat/refactor/etc.)
 3. Stage specific files. Prefer explicit files over `git add -A`.
 4. Generate the commit message from the staged `--stat` and the changes already in this conversation. Read the full `git diff --staged` only when that does not name the change, and then once.
@@ -65,7 +65,7 @@ Derive the scope from the directory structure of the changed files. Use the most
 
 ## Output
 
-Print it by `~/.claude/guides/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
+Print it by `~/.claude/skills/_shared/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
 
 ```markdown
 ## Git Commit - PROJ-1234

@@ -19,7 +19,7 @@ Read `~/.claude/guides/glab-api.md` before the first `glab api` call.
 
 ## Claude desktop app
 
-When `mcp__ccd_session__start_session` is in the tool list, loaded or deferred, the deploy runs in a nested session and this session only starts or reuses it: follow "Start or reuse" in `~/.claude/guides/agent-brief.md` and run no workflow step here. Skip this section when this session's brief says it is the deploy session, or when the tool is absent.
+When `mcp__ccd_session__start_session` is in the tool list, loaded or deferred, the deploy runs in a nested session and this session only starts or reuses it: follow "Start or reuse" in `~/.claude/skills/_shared/agent-brief.md` and run no workflow step here. Skip this section when this session's brief says it is the deploy session, or when the tool is absent.
 
 - **Why a nested session:** the run is 20 to 60 turns of mechanical job handling, and a nested session starts with a small context instead of the 200k tokens of the implementation session.
 - **Model and effort:** the Deploy section's deploy session model and effort.
@@ -31,7 +31,7 @@ When `mcp__ccd_session__start_session` is in the tool list, loaded or deferred, 
 
 ### 1. Ticket and merge request
 
-Ticket ID: follow `~/.claude/guides/ticket-id.md`.
+Ticket ID: follow `~/.claude/skills/_shared/ticket-id.md`.
 
 The merge request is the open one whose source branch carries the ticket ID: `glab mr list --source-branch <branch>`. None: stop and say `/git-publish` has not run.
 
@@ -40,11 +40,11 @@ Read the MR (`glab api "projects/:fullpath/merge_requests/<iid>"`) for `sha` and
 - The current branch is the ticket branch: `git rev-parse HEAD` must equal the MR `sha` and `git status --porcelain` must show no tracked change. Otherwise stop: the deploy would prove code that differs from the code under review.
 - The current branch is another one: deploy the MR as pushed and say so in the summary. Never switch branches for this skill.
 
-Find the QA sub-task by "Finding the QA sub-task" in `~/.claude/guides/ticket-snapshot.md`, with the project's sub-task rule. No rule or no match after the retries: deploy and say in the summary that there is nowhere to post, and that the sub-task appears after the story moves to In Review.
+Find the QA sub-task by "Finding the QA sub-task" in `~/.claude/skills/_shared/ticket-snapshot.md`, with the project's sub-task rule. No rule or no match after the retries: deploy and say in the summary that there is nowhere to post, and that the sub-task appears after the story moves to In Review.
 
 ### 2. Scope
 
-List the MR's changed files from `merge_requests/<iid>/diffs?per_page=100` and map each path to a service with the Deploy section's service map. Keep the services that have a deploy job for the environment.
+List the MR's changed files with `sh ~/.claude/skills/ready-check/references/diff.sh --name-only` when the current branch is the ticket branch (step 1 proved it equals the MR), else from `merge_requests/<iid>/diffs?per_page=100` piped through a filter that keeps only `new_path`, so no diff body enters the conversation. Map each path to a service with the Deploy section's service map. Keep the services that have a deploy job for the environment.
 
 - A changed file under the Deploy section's migration path marks that service as **migrating**.
 - A path that matches no service: name it in the summary.
@@ -91,7 +91,7 @@ Then wait for every build and test job of every service in one background comman
 sh ~/.claude/skills/qa-deploy/references/wait-jobs.sh <pipeline id> <job name>...
 ```
 
-It prints each status change and exits 0 when all jobs succeeded, 1 when one failed, was canceled or is missing, 2 on an HTTP 4xx, 3 on a timeout and 4 when a job still sits at `manual`, which means its play did not take. Start it with `run_in_background`. Never poll in the foreground and never `sleep`.
+It prints each status change and exits 0 when all jobs succeeded. A non-zero exit: the last lines say why (a failed, canceled or missing job, an HTTP 4xx, a timeout). Exit 4 means a job still sits at `manual`: its play did not take. Start it with `run_in_background`. Never poll in the foreground and never `sleep`.
 
 **Play only the jobs in the service map.** A job in the Deploy section's never-play list stays untouched, whatever its name suggests.
 
@@ -166,7 +166,7 @@ Skip when there is no QA sub-task. **Post only when every line is ✅.** With a 
 
 ### 10. Summary
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## QA Deploy - PROJ-1234

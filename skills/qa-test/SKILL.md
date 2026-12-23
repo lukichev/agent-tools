@@ -19,7 +19,7 @@ Read the project's QA section: `.claude/local/qa.md` when it exists, otherwise t
 
 ## Claude desktop app
 
-When `mcp__ccd_session__start_session` is in the tool list, loaded or deferred, the testing runs in a nested session and this session only starts or reuses it: follow "Start or reuse" in `~/.claude/guides/agent-brief.md` and run no workflow step here. Skip this section when this session's brief says it is the QA session, or when the tool is absent.
+When `mcp__ccd_session__start_session` is in the tool list, loaded or deferred, the testing runs in a nested session and this session only starts or reuses it: follow "Start or reuse" in `~/.claude/skills/_shared/agent-brief.md` and run no workflow step here. Skip this section when this session's brief says it is the QA session, or when the tool is absent.
 
 - **Why a nested session on the shared checkout:** the run is mostly mechanical clicking, and the plan is shown for approval before anything executes. The freshness check, `DIR`, the ledger and the fingerprint all describe the code that is running.
 - **Model and effort:** the QA section's QA session model and effort.
@@ -33,9 +33,9 @@ Before each question that waits for the user, send one `PushNotification` line t
 
 ### 1. Ticket and QA sub-task
 
-Ticket ID: follow `~/.claude/guides/ticket-id.md`.
+Ticket ID: follow `~/.claude/skills/_shared/ticket-id.md`.
 
-Load the ticket snapshot: read `~/.claude/guides/ticket-snapshot.md` and follow it. When the ticket is a sub-task, use its parent story. Take the story's ACs from the snapshot verbatim, sub-bullets included. Never merge, reword or invent one. No ACs: stop.
+Load the ticket snapshot: read `~/.claude/skills/_shared/ticket-snapshot.md` and follow it. When the ticket is a sub-task, use its parent story. Take the story's ACs from the snapshot verbatim, sub-bullets included. Never merge, reword or invent one. No ACs: stop.
 
 Read every comment in the snapshot. Behaviour agreed in a comment but missing from the ACs becomes an Additional Testing line, never an AC.
 
@@ -180,11 +180,11 @@ The Fingerprint block holds the exact command on its first line and the output b
 
 Skip when there is no QA sub-task. A round with ❌ is posted only when the user defers the issue to another ticket, and then with its Issue comment. Post only a round that QA has nothing left to send back: every line ✅, or a ❓ accepted because QA could not check it either. A ❓ with no `ℹ️ Accepted:` note, or whose note gives another reason or lists no rungs tried, is not posted: it goes back to step 7.
 
-Read `~/.claude/skills/qa-post/SKILL.md` and follow it with `TICKET` and `DIR`. `/qa-post` posts a finished report on its own too, so the user may leave posting until after `/git-publish`: ask once whether to post now or leave it for `/qa-post`.
+`/qa-post` posts a finished report on its own too, so the user may leave posting until after `/git-publish`: ask once whether to post now or leave it for `/qa-post`. Post now: read `~/.claude/skills/qa-post/SKILL.md` and follow it with `TICKET` and `DIR`.
 
 ### 11. Summary
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## QA Test - PROJ-1234, round 2

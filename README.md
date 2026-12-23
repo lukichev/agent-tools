@@ -97,11 +97,18 @@ Read on demand (see Usage), never `@import`ed.
 | Flutter / Dart | `~/.claude/guides/flutter.md` |
 | glab / GitLab API | `~/.claude/guides/glab-api.md` |
 | Atlassian MCP v2 | `~/.claude/guides/atlassian-mcp.md` |
-| Ticket snapshot | `~/.claude/guides/ticket-snapshot.md` |
-| Ticket flow | `~/.claude/guides/ticket-flow.md` |
-| Ticket ID | `~/.claude/guides/ticket-id.md` |
-| Output style | `~/.claude/guides/output-style.md` |
-| Agent brief | `~/.claude/guides/agent-brief.md` |
+
+## Shared skill files
+
+Read by several skills of the ticket flow. They are not skills themselves.
+
+| File | Path |
+|------|------|
+| Ticket snapshot | `~/.claude/skills/_shared/ticket-snapshot.md` |
+| Ticket flow | `~/.claude/skills/_shared/ticket-flow.md` |
+| Ticket ID | `~/.claude/skills/_shared/ticket-id.md` |
+| Output style | `~/.claude/skills/_shared/output-style.md` |
+| Agent brief | `~/.claude/skills/_shared/agent-brief.md` |
 
 ## Helpful Links
 

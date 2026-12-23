@@ -55,7 +55,7 @@ git -C "$WT" rev-parse HEAD          # must equal diff_refs.head_sha
 
 ## 3. Detect the ticket ID
 
-Follow `~/.claude/guides/ticket-id.md` for a merge request. No ticket skips 4b and 5: never ask.
+Follow `~/.claude/skills/_shared/ticket-id.md` for a merge request. No ticket skips 4b and 5: never ask.
 
 ## 4. Launch the agents in one message
 

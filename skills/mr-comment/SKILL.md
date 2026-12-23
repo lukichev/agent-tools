@@ -59,7 +59,7 @@ Check `notes[0].type` in the response. `"DiffNote"` is an inline comment. `null`
 
 ### 6. Summary
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## MR Comment - !42

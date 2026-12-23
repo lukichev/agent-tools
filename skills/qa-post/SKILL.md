@@ -15,13 +15,13 @@ Post the finished QA report to the ticket's QA sub-task. The report is the sourc
 
 ### 1. Report and QA sub-task
 
-Ticket ID: follow `~/.claude/guides/ticket-id.md`.
+Ticket ID: follow `~/.claude/skills/_shared/ticket-id.md`.
 
 No `DIR/report.md`: stop and say `/qa-test` has not run.
 
 Read the project's QA section (`.claude/local/qa.md`, else the QA section of the project's `CLAUDE.md` files) for the QA sub-task rule and the comment headings.
 
-Find the QA sub-task by "Finding the QA sub-task" in `~/.claude/guides/ticket-snapshot.md`, with the QA section's rule. It uses a match in the snapshot with no Jira call, and otherwise looks the sub-task up, retries for one created minutes ago and writes the match into the snapshot.
+Find the QA sub-task by "Finding the QA sub-task" in `~/.claude/skills/_shared/ticket-snapshot.md`, with the QA section's rule. It uses a match in the snapshot with no Jira call, and otherwise looks the sub-task up, retries for one created minutes ago and writes the match into the snapshot.
 
 No match after the retries: stop and say the QA sub-task does not exist yet. Name the story's current status and say the sub-task appears after the story moves to In Review. Never create one.
 
@@ -71,7 +71,7 @@ python3 $B DIR/report.md --set-posted <URL>
 
 ## Output
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## QA Post - PROJ-1234, round 2

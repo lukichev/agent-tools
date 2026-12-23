@@ -13,7 +13,7 @@ The change is complete against the ACs, free of debug code and reviewed once, be
 
 ### 1. Detect the ticket ID
 
-Follow `~/.claude/guides/ticket-id.md`.
+Follow `~/.claude/skills/_shared/ticket-id.md`.
 
 ### 2. List the changed files
 
@@ -25,7 +25,7 @@ The script lists the files that differ from the merge base in the whole working 
 
 ### 3. Load the ticket
 
-Read `~/.claude/guides/ticket-snapshot.md` and follow it. The snapshot holds the acceptance criteria, Dev Notes, comments and linked tickets, so no agent run is needed. Fetch an epic, a linked ticket or a Confluence page only when the user asks.
+Read `~/.claude/skills/_shared/ticket-snapshot.md` and follow it. The snapshot holds the acceptance criteria, Dev Notes, comments and linked tickets, so no agent run is needed. Fetch an epic, a linked ticket or a Confluence page only when the user asks.
 
 No ticket ID, or no Atlassian MCP and no snapshot: skip the AC rating in step 5 and note it in the summary.
 
@@ -35,7 +35,7 @@ Read `~/.claude/skills/ready-check/references/debug-artifacts.md` and follow it 
 
 ### 5. Code review and AC completeness
 
-Launch the `code-reviewer` agent once with the changed files from step 2, so it reads the diff itself. Brief it as `~/.claude/guides/agent-brief.md` (Reviewer) lays out, with the rating line of `/code-check` and the snapshot path from step 3. On a branch with a prior review record it verifies the prior blockers and reviews only the code changed since, and skips the AC rating. Never relaunch it within this run.
+Launch the `code-reviewer` agent once with the changed files from step 2, so it reads the diff itself. Brief it as `~/.claude/skills/_shared/agent-brief.md` (Reviewer) lays out, with the rating line of `/code-check` and the snapshot path from step 3. On a branch with a prior review record it verifies the prior blockers and reviews only the code changed since, and skips the AC rating. Never relaunch it within this run.
 
 A Ship verdict with no findings is a complete review, not a failed one. Report it as is. Never ask for a deeper pass and never add findings of your own to fill it.
 
@@ -43,7 +43,7 @@ AC gate: all ACs ✅, say so and continue. Any ⚠️ or ❌: flag them and ask 
 
 ### 6. Summary
 
-Print it by `~/.claude/guides/output-style.md`:
+Print it by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## Code Check - PROJ-1234

@@ -19,7 +19,7 @@ Read the project root `CLAUDE.md`, `~/.claude/CLAUDE.md`, any nested or parent `
 
 Check for:
 - Tiered context. Tier 1 (always loaded, first 200 lines): project name, critical rules, quick-start commands, troubleshooting table. Target under 800 tokens. Tier 2 (on demand): component docs, API references, deployment guides, linked by a pointer line that names the path and says when to read it. Target 500-1,500 tokens per doc. Tier 3 (never loaded): full API specs, changelogs, generated docs. Referenced by path only.
-- Size: the first 200 lines hold all critical info. Over 200 lines, extract detail to linked docs. Estimate tokens with the command in Measurement Targets.
+- Size: the first 200 lines hold all critical info. Over 200 lines, extract detail to linked docs.
 - Test per line: "Would Claude make a mistake without this?" No: cut.
 - Redundancy with MEMORY.md or agent memory files.
 - Information already in code docstrings.
@@ -199,12 +199,6 @@ What to add, convert, or move.
 
 ## Token Impact Estimate
 Estimated overhead vs. potential savings.
-
-## Measurement Targets
-| Metric | How to Check | Target |
-|--------|-------------|--------|
-| CLAUDE.md token budget | `head -200 CLAUDE.md \| wc -w \| awk '{print $1 * 0.75}'` | < 1,000 tokens in first 200 lines |
-| Session-start hook time | `time .claude/hooks/session-start.sh` | < 2 seconds |
 ```
 
 ## Rules

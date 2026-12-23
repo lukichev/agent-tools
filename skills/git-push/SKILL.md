@@ -17,7 +17,7 @@ Push the current branch to the remote. If on main/master, create a feature branc
 2. If on `main` or `master`:
    - Stash uncommitted changes if any: `git stash`
    - Pull latest: `git pull`
-   - Detect the ticket ID: follow `~/.claude/guides/ticket-id.md`, with the recent commit message in place of the branch name
+   - Detect the ticket ID: follow `~/.claude/skills/_shared/ticket-id.md`, with the recent commit message in place of the branch name
    - Create the feature branch: `git checkout -b TICKET-ID`
    - **Rewind main to the remote**: `git branch -f main origin/main`. A commit made on main is now on both branches. Without this, local main stays ahead of origin and the next push to main includes it.
    - Restore stashed changes if any: `git stash pop`
@@ -32,7 +32,7 @@ Push the current branch to the remote. If on main/master, create a feature branc
 
 ## Output
 
-Print it by `~/.claude/guides/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
+Print it by `~/.claude/skills/_shared/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
 
 ```markdown
 ## Git Push - PROJ-1234

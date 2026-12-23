@@ -24,7 +24,7 @@ If the conversation already holds the workflow ("turn this into a skill"), extra
 Resolve:
 1. What does the skill enable Claude to do?
 2. When does it trigger? Which user phrases and contexts?
-3. What is the output format? A skill that prints a summary follows `~/.claude/guides/output-style.md`.
+3. What is the output format? A skill that prints a summary follows `~/.claude/skills/_shared/output-style.md`.
 4. Which edge cases matter?
 
 ## Skill Anatomy

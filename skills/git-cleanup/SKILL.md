@@ -103,14 +103,11 @@ After a server-side rebase or force-push, `git branch -vv` shows a live upstream
 - **Empty diff**: pre-rebase copies, safe to reset the pointer to the upstream.
 - **Non-empty diff**: unique local commits. Keep and report. Never `git branch -f`, it discards them silently.
 
-Once all are verified, sync in one pass (skips the current branch, then fast-forwards it):
+Reset each verified branch on its own, and fast-forward the current branch:
 
 ```bash
-cur=$(git symbolic-ref --short HEAD)
-git for-each-ref --format='%(refname:short) %(upstream:short)' refs/heads | while read -r b u; do
-  [ -n "$u" ] && [ "$b" != "$cur" ] && git branch -f "$b" "$u"
-done
-git merge --ff-only @{u}   # updates the branch you're standing on
+git branch -f <branch> <upstream>
+git merge --ff-only @{u}
 ```
 
 ## Step 5 - Stashes
@@ -147,13 +144,13 @@ Retire per-ticket memories in `.claude/agent-memory/atlassian-researcher/` (a `<
 Build the live ticket set from branch names only. A `git branch -v` line also carries the commit subject, so `main` would protect the last ticket that merged:
 
 ```bash
-LIVE=$(git branch --format='%(refname:short)' | grep -oiE '[A-Z]{2,}-[0-9]+' | tr -d '-' | tr '[:lower:]' '[:upper:]' | sort -u)
+LIVE=$(git branch --format='%(refname:short)' | grep -oiE '[A-Z][A-Z0-9]+-[0-9]+' | tr -d '-' | tr '[:lower:]' '[:upper:]' | sort -u)
 ```
 
 A memory is a candidate when it names at least one ticket and none of them is in `LIVE`. Collect ids from the filename and the body, because an epic memory names its children:
 
 ```bash
-grep -hoiE '[A-Z]{2,}-?[0-9]{4,}' <file> | tr -d '-' | tr '[:lower:]' '[:upper:]' | sort -u
+grep -hoiE '[A-Z][A-Z0-9]+-?[0-9]{4,}' <file> | tr -d '-' | tr '[:lower:]' '[:upper:]' | sort -u
 ```
 
 A research directory in `atlassian-researcher/` has no branch while its escalation is open, so age decides instead. It is a candidate when its newest file is older than 7 days, whatever `LIVE` holds:
@@ -188,7 +185,7 @@ A folder whose `qa/ledger.md` has a row not marked restored is never a candidate
 
 ## Summary
 
-Close with `## Git Cleanup`, a status line (`<n> removed, <n> kept`) and a markdown table of every item and its disposition, by `~/.claude/guides/output-style.md`:
+Close with `## Git Cleanup`, a status line (`<n> removed, <n> kept`) and a markdown table of every item and its disposition, by `~/.claude/skills/_shared/output-style.md`:
 
 ```
 | Item                        | Type      | Action                  | Why                                  |

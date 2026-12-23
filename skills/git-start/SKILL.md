@@ -13,7 +13,7 @@ Set up a branch and context for new work.
 
 ### 1. Parse the argument
 
-Strip a trailing `onto <parent>` / `on <parent>` and keep `<parent>` as the **explicit base**. The remainder is a Jira ticket (the pattern in `~/.claude/guides/ticket-id.md`) or a feature name (slugify: lowercase, hyphenate).
+Strip a trailing `onto <parent>` / `on <parent>` and keep `<parent>` as the **explicit base**. The remainder is a Jira ticket (the pattern in `~/.claude/skills/_shared/ticket-id.md`) or a feature name (slugify: lowercase, hyphenate).
 
 ### 2. Determine the base branch
 
@@ -45,21 +45,17 @@ Branch name = ticket ID or slugified feature name.
 
 ### 5. Jira ticket: research and plan
 
-1. Write the ticket snapshot: read `~/.claude/guides/ticket-snapshot.md` and follow it. `/code-check`, `/qa-test`, `/mr-create`, `/qa-deploy` and `/qa-post` read that file instead of fetching the ticket again. It holds the description, ACs, comments, links and remote links, so no research agent runs.
-2. Read the parent story or epic and every linked ticket in full with `getJiraIssue` and `listJiraIssueComments`. The snapshot lists their keys under Parent and Linked tickets.
+1. Write the ticket snapshot: read `~/.claude/skills/_shared/ticket-snapshot.md` and follow it. The later skills read that file instead of fetching the ticket again. It holds the description, ACs, comments, links and remote links, so no research agent runs.
+2. Read the parent story or epic and every linked ticket in full with `getJiraIssue` and `listJiraIssueComments`, all calls in one message. The snapshot lists their keys under Parent and Linked tickets.
 3. **Confluence links.** Collect every Confluence page that the snapshot's remote links, the smart links in the description, any `/wiki/spaces/` URL in the description or the comments, and the tickets read in step 2 reference. List them by title with `AskUserQuestion`, `multiSelect: true`, and ask which to read. Read the chosen pages before you plan. Never read one without asking, and never skip the question when a link exists.
-4. Enter plan mode. The plan maps each AC bullet to the code that handles it, or to the commit that already did, and lists AC that contradicts the code or a later ticket. Its last line is the step after implementation: `/code-check`. Report conflicts in chat, never on Jira.
+4. Enter plan mode. The plan maps each AC bullet to the code that handles it, or to the commit that already did, and lists AC that contradicts the code or a later ticket. Its last line is the step after implementation: `/code-check`. Nothing is committed before `/qa-test` verifies the work; `~/.claude/skills/_shared/ticket-flow.md` holds the whole order. Report conflicts in chat, never on Jira.
 5. If the base is a parent ticket branch, note in the briefing that the MR must target `<parent>`, not `main`.
 
 For a feature name, skip this step and confirm the branch.
 
-### 6. Flow
-
-Read `~/.claude/guides/ticket-flow.md`. It holds the order of the skills that follow and the reason for it. When the code is written, the next step is `/code-check`, and nothing is committed before `/qa-test` verifies it.
-
 ## Output
 
-Print the summary by `~/.claude/guides/output-style.md`:
+Print the summary by `~/.claude/skills/_shared/output-style.md`:
 
 ```markdown
 ## Git Start - PROJ-1234

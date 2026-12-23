@@ -151,7 +151,7 @@ glab mr update <iid> --target-branch <target>
 
 ### 10. Summary
 
-Print it by `~/.claude/guides/output-style.md`. A subagent of `/git-rebase-all` reports to its caller instead.
+Print it by `~/.claude/skills/_shared/output-style.md`.
 
 ```markdown
 ## Git Rebase - PROJ-1234
@@ -169,19 +169,8 @@ Done: the branch is on top of `main`
 
 A clean rebase shows Conflicts as `skipped`. A failed step is **FAILED** with the reason in Detail, and the last line names what the user must do.
 
-## Error Recovery
-
-| Problem | Fix |
-|---|---|
-| "Cannot rebase: uncommitted changes" | `git stash push -m "temp"` (in-place) or ignore (worktree) |
-| "No upstream configured" | `git push -u origin HEAD` after rebase |
-| Conflicts keep recurring | Check for duplicate commits: `git log --oneline origin/<target>..HEAD` |
-| Rebase failed | `git rebase --abort` restores the pre-rebase state |
-| Worktree already exists at path | `git worktree remove /tmp/rebase-<sanitized-branch> --force` then retry (replace `/` with `-` in branch name) |
-
 ## Rules
 
 - Never rebase main/master itself.
 - Push with `--force-with-lease`, never `--force`.
-- If a plain rebase fails with many conflicts on commits that are not ours, abort and try `--onto` before you ask the user.
 - Tell the user what you do at each step.

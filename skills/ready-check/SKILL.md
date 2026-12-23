@@ -13,7 +13,7 @@ Optional: `/git-publish` runs this same gate as its first step and stops on a fa
 
 ### 1. Detect the ticket ID
 
-Follow `~/.claude/guides/ticket-id.md`.
+Follow `~/.claude/skills/_shared/ticket-id.md`.
 
 ### 2. Run the gate
 
@@ -25,7 +25,7 @@ sh ~/.claude/skills/git-publish/references/gate.sh <TICKET>
 
 ### 3. Summary
 
-Print it by `~/.claude/guides/output-style.md`. Each gate line is a row: `PASS` `passed`, `ASK` `unverified`, `FAIL` **FAILED**, with the line's text in Detail. An `INFO` line becomes a `**Note:**` line.
+Print it by `~/.claude/skills/_shared/output-style.md`. Each gate line is a row: `PASS` `passed`, `ASK` `unverified`, `FAIL` **FAILED**, with the line's text in Detail. An `INFO` line becomes a `**Note:**` line.
 
 ```markdown
 ## Ready Check - PROJ-1234

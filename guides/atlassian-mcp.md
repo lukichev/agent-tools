@@ -1,6 +1,6 @@
 # Atlassian MCP v2 Reference
 
-Shared by `atlassian-researcher`, `jira-create`, `jira-roast`, `mr-create`, `mr-status-check` and `qa-test`. Every Jira and Confluence call goes through the Atlassian Rovo MCP v2 server, `https://mcp.atlassian.com/v2/mcp`.
+Shared by every skill and agent that calls Jira or Confluence. Every Jira and Confluence call goes through the Atlassian Rovo MCP v2 server, `https://mcp.atlassian.com/v2/mcp`.
 
 ## Tool names
 
