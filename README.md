@@ -45,14 +45,18 @@ Most agents and skills read the target project's `CLAUDE.md`. Document the tech 
 
 | Skill | Purpose |
 |-------|---------|
-| `/git-start` | Branch from latest main for a ticket or feature name, optionally in a worktree |
+| `/git-start` | Branch from latest main for a ticket or feature name, optionally in a worktree. For a ticket it writes the ticket snapshot, reads the epic and linked tickets and enters plan mode |
 | `/git-commit` | Stage files and create a conventional commit |
 | `/git-push` | Push the branch. Creates a feature branch first when on main |
 | `/git-rebase` | Rebase onto the MR target or main. Handles squash-merged parents |
 | `/git-rebase-all` | Rebase every open MR in waves, parents first, via subagents |
-| `/git-cleanup` | Prune merged branches, worktrees, stashes and agent memories, with verification |
-| `/git-publish` | `/git-commit`, `/git-push` and `/mr-create` in one flow |
-| `/ready-check` | Pre-publish gate: AC coverage, applied migrations, debug artifacts, code review |
+| `/git-cleanup` | Prune merged branches, worktrees, stashes, agent memories and scratch folders, with verification |
+| `/git-publish` | The deterministic gate (QA report, review currency, debug scan), one draft-and-approve step for the commit message and the MR description, then `/git-commit`, `/git-push`, `/mr-create`, the Slack post and the deploy builds |
+| `/qa-test` | Local QA of the ticket's ACs and the diff's regression risks, with screenshot evidence, in its own cheaper session. Asks about likely ❓ before it runs. Round 2 and later re-test only the lines the new changes touch. Writes the report that the `/git-publish` gate reads |
+| `/code-check` | Before `/qa-test`: AC completeness, debug artifacts and one code review, so review fixes land before QA and QA runs once on the final code |
+| `/ready-check` | Optional status check: prints the publish gate that `/git-publish` runs as its first step. Launches no review |
+| `/qa-deploy` | After `/git-publish`: deploy the MR to the shared QA environment through its pipeline's manual jobs, prove the deploy and the migrations from the job logs, comment on the QA sub-task. Needs a Deploy section in the project's `CLAUDE.md` |
+| `/qa-post` | Post the `/qa-test` report to the QA sub-task: a script builds the comment and uploads the screenshots, a later round lists only what changed |
 
 ### GitLab merge requests
 
@@ -92,6 +96,12 @@ Read on demand (see Usage), never `@import`ed.
 | Python 3.10+ | `~/.claude/guides/python.md` |
 | Flutter / Dart | `~/.claude/guides/flutter.md` |
 | glab / GitLab API | `~/.claude/guides/glab-api.md` |
+| Atlassian MCP v2 | `~/.claude/guides/atlassian-mcp.md` |
+| Ticket snapshot | `~/.claude/guides/ticket-snapshot.md` |
+| Ticket flow | `~/.claude/guides/ticket-flow.md` |
+| Ticket ID | `~/.claude/guides/ticket-id.md` |
+| Output style | `~/.claude/guides/output-style.md` |
+| Agent brief | `~/.claude/guides/agent-brief.md` |
 
 ## Helpful Links
 
@@ -100,4 +110,11 @@ Read on demand (see Usage), never `@import`ed.
 ## Requirements
 
 - **VCS**: GitLab (`glab` CLI)
-- **Atlassian MCP**: required for `atlassian-researcher`, `jira-create` and `jira-roast`. Other tools work without it.
+- **Atlassian MCP v2** (`https://mcp.atlassian.com/v2/mcp`, the claude.ai Atlassian connector): required for `atlassian-researcher`, `jira-create` and `jira-roast`. Other tools work without it.
+- **Playwright MCP**: required for `/qa-test`, which also needs a QA section in the project's `CLAUDE.md`. Add it per project from the repo root, with `--secrets` set to a git-ignored dotenv file that holds only the test passwords and API keys, and its output directory outside any repo:
+
+  ```bash
+  claude mcp add -s local playwright -- npx -y @playwright/mcp@0.0.83 --isolated --caps=testing \
+    --snapshot-mode none --image-responses omit --console-level error \
+    --output-dir "$HOME/.cache/playwright-mcp" --secrets "$PWD/<secrets file>"
+  ```

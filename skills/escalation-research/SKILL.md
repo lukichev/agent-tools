@@ -4,7 +4,6 @@ description: Research an escalation or issue ticket, find related historical tic
 argument-hint: "<ticket ID, e.g. PROJ-1234>"
 context: fork
 agent: atlassian-researcher
-disable-model-invocation: false
 ---
 
 # Escalation Research

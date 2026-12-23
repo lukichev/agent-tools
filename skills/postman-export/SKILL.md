@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Postman Export
 
-Generate a Postman Collection v2.1 JSON file from the API endpoints in the current branch diff, or in a given module or path. Write it to `.claude/scratch/`.
+Generate a Postman Collection v2.1 JSON file from the API endpoints in the current branch diff, or in a given module or path. Write it to the ticket folder in `.claude/scratch/`.
 
 ## Workflow
 
@@ -52,11 +52,20 @@ For each referenced DTO, schema, or model class:
 
 ### 5. Write the Collection
 
-Write to `.claude/scratch/<BRANCH-NAME>.postman_collection.json`.
+Write to `.claude/scratch/<TICKET>/<BRANCH-NAME>.postman_collection.json`. `<TICKET>` is the ticket ID from `~/.claude/guides/ticket-id.md`, else the branch name. Never ask.
 
 ### 6. Output
 
-Tell the user the path and that Postman > Import > File loads it.
+Print it by `~/.claude/guides/output-style.md`:
+
+```markdown
+## Postman Export - PROJ-1234
+
+- **Collection:** `.claude/scratch/PROJ-1234/<branch>.postman_collection.json`
+- **Requests:** 7
+
+Next: Postman > Import > File
+```
 
 ## Collection Format Defaults
 

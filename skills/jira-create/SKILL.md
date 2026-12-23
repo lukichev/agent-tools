@@ -14,7 +14,7 @@ disable-model-invocation: true
    - Description of the issue or feature
    - Related tickets or error tracking issues
 2. Draft the ticket and show it to the user
-3. After approval, create it via Atlassian MCP
+3. After approval, read `~/.claude/guides/atlassian-mcp.md` and create it with `createJiraIssue`
 4. Return the new ticket ID
 
 To reformat an existing ticket with this template, draft only Summary (two sentences) and AC (two items). Add Steps to Reproduce (three or four steps) only for a bug. Leave out Dev Notes and the original description.

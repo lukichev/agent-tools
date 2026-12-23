@@ -1,12 +1,14 @@
 ---
 name: mr-create
-description: Create a GitLab merge request for the current branch using glab CLI. Optionally fetches Jira ticket details for the MR description.
+description: Create a GitLab merge request for the current branch using glab CLI, set to auto-merge after all approvals. Optionally fetches Jira ticket details for the MR description.
 argument-hint: "<ticket ID (optional)>"
 ---
 
 # MR Create
 
 Create a GitLab merge request for the current branch. Needs `glab` installed and authenticated (`brew install glab && glab auth login`).
+
+Read `~/.claude/guides/glab-api.md` before you call `glab`.
 
 ## Workflow
 
@@ -31,10 +33,12 @@ glab mr list --source-branch "$(git branch --show-current)"
 
 ### 2. Create a new MR
 
+A caller that passes an approved title and description (`/git-publish`): skip items 1 to 5 and create the MR with them in item 6.
+
 1. Gather with `AskUserQuestion`:
-   - **Ticket ID** (detect from the branch name, or ask). Optional.
-   - **Testing details** for the description.
-2. If a ticket ID exists and Atlassian MCP is configured, fetch the ticket:
+   - **Ticket ID** (follow `~/.claude/guides/ticket-id.md`). Optional.
+   - **Testing details** for the description. Skip when the `/qa-test` report exists (see `{{TESTING}}`).
+2. If a ticket ID exists, read `~/.claude/guides/ticket-snapshot.md` and load the ticket snapshot. Use:
    - Summary: description context
    - Description: Details section
    - Acceptance criteria: Testing verification
@@ -50,9 +54,22 @@ glab mr list --source-branch "$(git branch --show-current)"
    EOF
    )" \
      --target-branch main \
-     --remove-source-branch
+     --remove-source-branch \
+     --auto-merge
    ```
-   Target is `main` unless the user names another branch. Always pass `--remove-source-branch`.
+   Target is `main` unless the user names another branch. Always pass `--remove-source-branch`. Pass `--auto-merge` only when the target is `main` or `production`: another branch has no approval rules, so the MR would merge without a review.
+7. Apply [Auto-merge](#auto-merge).
+
+### Auto-merge
+
+An MR into `main` or `production` merges on its own once every approval rule is satisfied and the other merge checks pass. Confirm it is set:
+
+```bash
+glab api "projects/:fullpath/merge_requests/<iid>" \
+  | python3 -c "import json,sys;d=json.load(sys.stdin,strict=False);print(d['merge_when_pipeline_succeeds'],d['detailed_merge_status'],d['sha'])"
+```
+
+`False` on a non-draft MR: read `glab api "projects/:fullpath/merge_requests/<iid>/approvals"`. When `approvals_left` is above 0, run `glab mr merge <iid> --auto-merge --sha <sha> --yes` and check again. When it is 0, that command merges at once, so do not run it: report that auto-merge is off. Still `False` after the command: report that too.
 
 ### 3. Slack message
 
@@ -63,12 +80,31 @@ After a new MR, or after the user approves an update to an existing one:
    type(scope): short description, <JIRA_BASE_URL>/browse/TICKET-ID
    <MR_URL>
    ```
-   - Jira base URL: the site URL from `getAccessibleAtlassianResources`, or the project's `CLAUDE.md`.
+   - Jira base URL: the snapshot's `Site` row, else the project's `CLAUDE.md`, else the site URL from `getAccessibleAtlassianResources`.
    - MR URL: the `glab mr create` or `glab mr view` output.
 2. Line 1: the commit subject without the ticket suffix, then the Jira link. No ticket: the subject alone.
 3. Line 2: the MR URL.
 4. Copy it: `printf '%s' "<message>" | pbcopy`
 5. Print the copied message.
+
+Called by `/git-publish`: skip items 4 and 5. It posts the message to Slack itself and copies it only when the post fails.
+
+## Output
+
+Print it by `~/.claude/guides/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
+
+```markdown
+## MR Create - PROJ-1234
+
+- **MR:** `!123` <title> (<URL>)
+- **Target:** `main`
+- **Auto-merge:** on, merges after all approvals
+- **Slack message:** copied to the clipboard
+
+Next: Post the message to `#dev-merge-requests`
+```
+
+An existing MR that was not updated prints its URL and title and stops.
 
 ## MR Description Template
 
@@ -79,11 +115,13 @@ Use `mr-template.md` in this skill folder. Omit any section with nothing to add.
 | `{{TICKET_ID}}` | Ticket ID, such as PROJ-1234. Omit the section when there is no ticket. |
 | `{{SUMMARY}}` | One sentence: what was addressed. |
 | `{{DETAILS}}` | Short bullets, one change each. No narrative, no restating the ticket. Omit if the summary covers it. |
-| `{{TESTING}}` | Short bullets: what the developer verified and its result. Plain bullets, never checkboxes (`- [ ]`). |
+| `{{TESTING}}` | Short bullets: what the developer verified and its result. Plain bullets, never checkboxes (`- [ ]`). When `.claude/scratch/<TICKET>/qa/report.md` exists, build them from its ✅ lines and Automated Tests entries, list any ❓ line as not verified and any ❌ line as failing with the ticket its issue is deferred to, never copy its Fingerprint block, and end with a link to the QA evidence: the report's `Posted` comment URL, else the QA sub-task. |
 
 ### Description Style
 
 Keep Summary, Details and Testing short and factual. This applies to a new description and to every bullet you edit on an existing one.
+
+**Size limit:** the whole description, headings included, is at most 160 words and 1,100 characters. Measure it with `wc -w -c` before you show it. Over the limit: merge related bullets and cut detail until it fits. Never drop the Ticket, Summary or Testing section to fit.
 
 | Section | Shape |
 |---------|-------|
@@ -91,7 +129,7 @@ Keep Summary, Details and Testing short and factual. This applies to a new descr
 | Details | One sentence per bullet, one change per bullet |
 | Testing | One outcome per bullet. Group related checks into one bullet |
 
-Testing states outcomes ("build succeeded", "endpoint returned 200"), never reasoning about why the change is safe. Reasoning belongs in Details.
+Testing states outcomes ("build succeeded", "endpoint returned 200"), never an argument for why the change is safe. That argument belongs in Details.
 
 Bad:
 

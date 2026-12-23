@@ -14,7 +14,7 @@ Hint: $ARGUMENTS
 
 ## Steps
 
-1. Pick the ticket ID, first match wins: the hint above, a ticket the user named in this conversation, the ticket pattern (`[A-Z]+-[0-9]+`) in the branch name. Without one, use only the description.
+1. Pick the ticket ID by `~/.claude/guides/ticket-id.md`. Without one, use only the description and do not ask.
 2. Write the description: 3 to 6 words that name the task, not the outcome. Use the conversation, not the branch, as the source: a branch says which ticket, the conversation says what this session does about it.
 3. Copy the line without a trailing newline, so the pasted line waits for Enter:
    ```bash

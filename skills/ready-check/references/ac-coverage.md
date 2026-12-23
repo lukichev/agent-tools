@@ -1,12 +1,12 @@
 # AC Coverage Check
 
-Shared by `/ready-check` and `/mr-review`. Judges a changeset against a ticket's acceptance criteria. The caller owns any gating.
+Shared by `/code-check` (through the code reviewer) and `/mr-review`. Judges a changeset against a ticket's acceptance criteria. The caller owns any gating.
 
 ## Inputs
 
 | Input | Meaning |
 | --- | --- |
-| `TICKET` | Acceptance criteria and dev notes, normally from the `atlassian-researcher` agent |
+| `TICKET` | Acceptance criteria and dev notes, from the ticket snapshot, or from the caller's ticket research |
 | `DIFF` | The command that prints the changeset under review |
 | `TREE` | The path whose files reflect the post-change state |
 

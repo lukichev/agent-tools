@@ -15,7 +15,7 @@ Decide whether the ticket should be built as written. Back the decision with evi
 
 ### 1. Load the ticket
 
-Fetch the ticket through the Atlassian MCP: description, comments, issue links, parent, issue type, priority, status and reporter.
+Read `~/.claude/guides/atlassian-mcp.md`. Fetch the ticket with `getJiraIssue` and `view: "evidence"`: description, issue links, parent, issue type, priority, status and reporter. Fetch its comments with `listJiraIssueComments`.
 
 Fetch every linked issue. Only the target's summary settles whether a link is right.
 
@@ -81,7 +81,7 @@ Try to refute each finding. Drop or downgrade the ones that fail. Look hardest a
 
 ## Report
 
-Print the report in the terminal:
+Print the report in the terminal, headed `## Jira Roast - <TICKET>` and in the order below, by `~/.claude/guides/output-style.md`:
 
 1. **Verdict** - one line from the table below. List secondary verdicts after it.
 2. **Findings** - numbered, strongest first. Each gives the claim, the evidence at `path:line`, and the conclusion. Max 3 sentences.

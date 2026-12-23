@@ -31,7 +31,7 @@ Check for:
 - `@import` usage. `@path/to/file` loads the full file into every session. Prefer a pointer line that names the path and says when to read it.
 - Content that belongs in skills. Domain knowledge or workflows needed only sometimes go in `.claude/skills/`. CLAUDE.md loads every session, skills load on demand.
 - Rules that belong in hooks. "Always run X after Y" is a hook. Hooks are deterministic, CLAUDE.md is advisory.
-- Compaction instructions for projects with long sessions, such as "When compacting, preserve the full list of modified files."
+- Compaction instructions for projects with long sessions, such as "When compacting, keep every file path verbatim, with what was done or decided for each." A summary with no such line can lose full paths.
 - Quick reference card: recommend `docs/QUICK_REF.md` with the top 10 commands, top 5 troubleshooting fixes and critical rules, read on demand.
 - Docs navigation hub: for larger projects, recommend `docs/INDEX.md` that maps tasks to docs ("I want to work on the API -> docs/API.md").
 
@@ -60,6 +60,7 @@ Read all `.claude/agents/*.md`.
 
 | Model | Use When |
 |---|---|
+| `fable` | The hardest long-running work, where a measured gain pays for the cost. |
 | `opus` | Agents whose mistakes are costly: review, correctness analysis, multi-step research. |
 | `sonnet` | Routine or high-volume agents where an eval shows quality holds. |
 | `haiku` | Fan-out search and aggregation subtasks where a mistake has limited impact. |
@@ -145,9 +146,39 @@ Each fact has one location:
 
 Flag duplicates. Say which copy to keep.
 
+### 9. Instructions that the model follows too closely
+
+Claude Fable 5.2 and Claude Sonnet 5.6 follow each instruction closely, so broad or emphatic wording costs tokens or blocks work. Apply these checks to CLAUDE.md, memory files, agents and skills. The findings come from tests on those two models. The reasoning, formatting and time-limit rows hold for both. The other rows come from Fable 5.2. For an agent pinned to a model that a row does not cover, recommend a test of the change, not the change itself.
+
+| Find | Recommend |
+|---|---|
+| A caution whose reason does not hold today, such as "never retry" in a memory file | Delete it. Ask the user first when it guards a destructive action. |
+| A "never" on an action the user wants to keep control of | "Ask for approval before X". The model reads "never" as no exception. |
+| An approval rule that names a broad class, such as "any message to another person" | Name the exact actions that need approval, and list the routine steps that need none. |
+| A stop condition wider than needed, such as "stop at the first error" | Say which failure ends the run. An ordinary error, timeout or empty result gets a diagnosis and a retry. |
+| A line that tells the model to think less, such as "answer directly" | Remove it and lower the effort level. The line has no effect at medium effort and above. |
+| A request to write out the model's reasoning in the reply | Ask for the evidence or the rationale the reader needs. A request for the reasoning itself can be declined. |
+| A standing instruction to delegate, with no size or reason | State what the subagent adds and when to start one. Subagents can be a large share of the session cost. |
+| A global limit on prose, such as "every sentence under 20 words" | Keep limits on one artifact (a word cap, a section structure). A global limit makes the text choppy. |
+| A formatting rule with no scope, such as "minimize Markdown" | Say which output the rule covers. The model applies it everywhere, so a reader loses the lists and tables the content needs. |
+| A time limit on a research task | Remove it, or bound the work by count (pages, queries, link depth). A time limit makes the model stop a search early. |
+| A token budget for the task shown to the model | Test the task without it. The size of the budget changes how much the model spends. |
+| Emphasis with no reason: "IMPORTANT", "do not skip", "follow exactly" | State the reason beside the rule. |
+
+Keep every confirmation step for a risky or irreversible action.
+
+Recommend added text only for a behavior the user has seen. The prompting guides linked in Rules hold the text for each:
+
+- A turn that ends before the work is done, or too many questions on a clear task.
+- Changes or messages that nobody asked for.
+- Long silence between tool calls.
+- A final report that needs the transcript to make sense, or that leaves out what failed, what was assumed and what was not read or tested.
+- A research agent that searches long after each part of the question has a source.
+- An agent that repeats finished actions after an interrupt or a context reset.
+
 ## Output format
 
-Lead the report with the findings. No narration and no hedging. Keep every fact, number and caveat.
+Lead the report with the findings. The reader has not seen your tool calls or the files you read, so name the file and line behind each finding. No narration and no hedging. Keep every fact, number and caveat.
 
 ```
 ## Audit Summary
@@ -180,4 +211,4 @@ Estimated overhead vs. potential savings.
 
 - Confirm that information prevents no error before you recommend its removal.
 - Optimize the AI interaction layer, not the user's business logic.
-- Cite official docs when relevant: https://code.claude.com/docs/en/best-practices
+- Cite official docs when relevant: https://code.claude.com/docs/en/best-practices and, for section 9, https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2 and https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6

@@ -29,17 +29,14 @@ Issue the calls for every MR in one message, so they run together. Filter each i
 **Pipeline and merge status** (not in the list output):
 ```bash
 glab mr view <iid> --output json \
-  | jq '{pipeline: .head_pipeline.status, merge: .detailed_merge_status}'
+  | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps({"pipeline":(d["head_pipeline"] or {}).get("status"),"merge":d["detailed_merge_status"]}))'
 ```
 `pipeline` is `success`, `failed`, `running`, `pending`, `manual`, `canceled` or `null`.
 
 **Unresolved discussions**:
 ```bash
 glab api "projects/:fullpath/merge_requests/<iid>/discussions?per_page=100" \
-  | jq '[.[] | select(.notes[0].system | not)
-              | select(.notes[0].resolvable and (.notes[0].resolved | not))
-              | {author: .notes[0].author.username, path: .notes[0].position.new_path,
-                 line: .notes[0].position.new_line, body: .notes[0].body[:100]}]'
+  | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps([{"author":n["author"]["username"],"path":(n.get("position") or {}).get("new_path"),"line":(n.get("position") or {}).get("new_line"),"body":n["body"][:100]} for x in d for n in x["notes"][:1] if not n["system"] and n["resolvable"] and not n["resolved"]]))'
 ```
 The `system` filter is required, per the glab guide. Count what remains.
 
@@ -59,21 +56,31 @@ Display as `N behind`, or `up to date` when 0.
 
 Find the questions that wait for your reply. A question you asked that has no answer from others is not in scope.
 
-**Ticket key.** Take the first match of `^[A-Z]+-\d+` in `source_branch`. If there is none, take the trailing `, PROJ-1234` from the title. No key: show `n/a` in the Jira column and skip this step for that MR.
+**Ticket key.** Follow `~/.claude/guides/ticket-id.md` for a merge request, and never ask. No key: show `n/a` in the Jira column and skip this step for that MR.
 
-**Tools.** The Jira tools are deferred. Load them once:
+**Tools.** Read `~/.claude/guides/atlassian-mcp.md`. Use the prefix the session lists: `mcp__atlassian__` first, else `mcp__claude_ai_Atlassian_MCP__`. The tools are deferred. Load them once, with `<prefix>` replaced:
 ```
-ToolSearch: select:mcp__atlassian__atlassianUserInfo,mcp__atlassian__getJiraIssue
+ToolSearch: select:<prefix>getAccessibleAtlassianResources,<prefix>atlassianUserInfo,<prefix>getJiraIssue,<prefix>executeRead
 ```
-Call `atlassianUserInfo` once and keep your `account_id` and display name.
+Call `getAccessibleAtlassianResources` once and keep the `cloudId`. Pass it on every call. Call `atlassianUserInfo` once and keep your `accountId`.
 
-**Fetch.** Issue one `getJiraIssue` call per ticket in one message, with `fields: ["summary", "status", "comment", "subtasks"]` and `responseContentFormat: "markdown"`. Then fetch every sub-task the same way, all in one message. QA posts feedback on the sub-tasks.
+**Fetch sub-tasks.** Issue one `getJiraIssue` call per ticket in one message, with `fields: ["summary", "status", "subtasks"]` and `fieldsByKeys: true`. It returns no comment bodies.
 
-**Pending question rule.** On each issue (story or sub-task), sort the comments by `created`. Find the time of your last comment. A comment is a pending question when all of these hold:
+**Fetch comments.** For every story and sub-task, all in one message. QA posts feedback on the sub-tasks.
+```
+executeRead
+  name: listJiraIssueComments
+  cloudId: <cloudId>
+  inputs: {"issueIdOrKey": "<key>", "orderBy": "created", "maxResults": 100}
+  responseFields: ["total", "isLast", "comments.author.accountId", "comments.author.displayName", "comments.created", "comments.body"]
+```
+Keep `responseFields`: the default view drops `author.accountId`. Page with `startAt` while `isLast` is false. A body comes back as HTML when its page holds a mention or media.
 
-1. Its author is not you.
+**Pending question rule.** On each issue (story or sub-task), find the time of your last comment. A comment is a pending question when all of these hold:
+
+1. Its `author.accountId` is not yours.
 2. It was created after your last comment on that issue, or you have no comment on that issue.
-3. It mentions you (`@<your display name>`) or contains `?`.
+3. It mentions you (the body contains `data-user-id="<your accountId>"`) or its text contains `?`. A `?` inside a URL or an HTML attribute does not count.
 
 Count the pending questions per MR across the story and its sub-tasks. Keep for each: issue key, author display name, created date, first line of the body truncated to 100 chars.
 
@@ -124,7 +131,7 @@ Name the issue the comment sits on, so a sub-task question is not mistaken for a
 
 This skill runs forked. Only the final message reaches the caller, so it must hold both:
 
-1. The summary table, the unresolved comment detail, and the pending question detail.
+1. `## MR Status - <n> open`, the summary table, the unresolved comment detail, and the pending question detail.
 2. A fenced JSON block with one record per MR, for callers such as `/git-rebase-all`:
 
 ```json

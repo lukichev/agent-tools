@@ -13,18 +13,20 @@ Stage changed files and commit with a conventional commit message.
 1. Review the current state:
    ```bash
    git branch --show-current
-   git status
-   git diff           # unstaged changes
+   git status --short
+   git diff --stat    # unstaged changes
    ```
    If the branch does not belong to the ticket of the change, stop and ask the user before you stage anything. The branch can change mid-session.
-   If anything is already staged, also run `git diff --staged`. Otherwise skip it (empty until step 3).
+   If anything is already staged, also run `git diff --staged --stat`. Otherwise skip it (empty until step 3).
 2. Use `AskUserQuestion` to confirm:
    - Which files to stage (or all modified)
-   - Ticket ID (or detect from a branch name like `PROJ-1234`)
+   - Ticket ID (follow `~/.claude/guides/ticket-id.md`)
    - Type override if not obvious from the diff (fix/feat/refactor/etc.)
 3. Stage specific files. Prefer explicit files over `git add -A`.
-4. Analyze the staged diff (`git diff --staged`) and generate the commit message.
+4. Generate the commit message from the staged `--stat` and the changes already in this conversation. Read the full `git diff --staged` only when that does not name the change, and then once.
 5. Show the message to the user, then commit.
+
+A caller that passes an approved message and file list (`/git-publish`): skip step 2 and the pause in step 5, stage those files and commit with that message.
 
 ## Commit Message Format
 
@@ -60,3 +62,16 @@ Derive the scope from the directory structure of the changed files. Use the most
 - Use the module or feature area name: `auth`, `billing`, `api.users`
 - For changes across areas, use the most significant scope or a general one
 - Keep the scope short and recognizable
+
+## Output
+
+Print it by `~/.claude/guides/output-style.md`. `/git-publish` prints its own summary: skip this one when it calls this skill.
+
+```markdown
+## Git Commit - PROJ-1234
+
+- **Commit:** `abc1234` fix(auth): handle timeout, PROJ-1234
+- **Files:** 4 staged
+
+Next: /git-push
+```

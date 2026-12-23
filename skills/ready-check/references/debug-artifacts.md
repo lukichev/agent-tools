@@ -1,6 +1,6 @@
 # Debug Artifact Scan
 
-Shared by `/ready-check` and `/mr-review`. Finds leftover debug code in a changeset. The caller owns any gating.
+Shared by `/code-check` and `/mr-review`. Finds leftover debug code in a changeset. The caller owns any gating.
 
 ## Inputs
 

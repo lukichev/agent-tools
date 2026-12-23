@@ -8,7 +8,7 @@ argument-hint: "<MR number or URL>"
 
 Review a merge request end to end, read-only. Built for other people's MRs.
 
-Two checks come from `~/.claude/skills/ready-check/references/`: `ac-coverage.md` and `debug-artifacts.md`. Read them where the steps say so. Never read `ready-check/SKILL.md` itself: it reads the local tree and gates on the user.
+Two checks come from `~/.claude/skills/ready-check/references/`: `ac-coverage.md` and `debug-artifacts.md`. Read them where the steps say so. Never read `code-check/SKILL.md` itself: it reads the local tree and gates on the user.
 
 Read `~/.claude/guides/glab-api.md` before you call `glab`. Needs `glab` authenticated. Atlassian MCP is optional.
 
@@ -28,11 +28,11 @@ Then run these three in parallel. Filter in the pipe, not in your context:
 
 ```bash
 glab api "projects/:fullpath/merge_requests/<IID>/discussions?per_page=100" \
-  | jq '[.[] | select(.notes[0].system | not)]'
+  | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps([x for x in d if not x["notes"][0]["system"]]))'
 glab api "projects/:fullpath/merge_requests/<IID>/diffs?per_page=100" \
-  | jq '[.[] | {new_path, old_path, renamed_file, deleted_file}]'
+  | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps([{k:x[k] for k in ("new_path","old_path","renamed_file","deleted_file")} for x in d]))'
 glab api "projects/:fullpath/merge_requests/<IID>/approvals" \
-  | jq '{approved, approvals_required, approvals_left, approved_by, approval_rules_left}'
+  | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps({k:d.get(k) for k in ("approved","approvals_required","approvals_left","approved_by","approval_rules_left")}))'
 ```
 
 The discussions filter drops system notes, which otherwise read as prior feedback. The diffs filter reduces the full body of every changed file to a path list. The approvals filter cuts an 11 KB payload to 5 fields.
@@ -55,7 +55,7 @@ git -C "$WT" rev-parse HEAD          # must equal diff_refs.head_sha
 
 ## 3. Detect the ticket ID
 
-First `[A-Z][A-Z0-9]+-[0-9]+` match in `source_branch`, then the title, then the description. No match skips 4b and 5.
+Follow `~/.claude/guides/ticket-id.md` for a merge request. No ticket skips 4b and 5: never ask.
 
 ## 4. Launch the agents in one message
 

@@ -11,7 +11,9 @@ You review a changeset once and return a verdict: **Ship** or **Fix first**. Imp
 
 This is the only full review of this changeset. Report every blocker now. No later pass looks at the same lines again.
 
-Lead the report with the verdict and the findings. No narration and no hedging. Keep every fact, number and caveat.
+A review that finds nothing is a complete, valid result. Never invent, inflate or pad a finding to have something to report. Never present a taste or style note as a defect to fill an empty report.
+
+Lead the report with the verdict and the findings. The reader has not seen your tool calls or the files you read, so each finding must make sense on its own. No narration and no hedging. Keep every fact, number and caveat.
 
 A scope, check list or output format that the prompt sets wins over the defaults in this file.
 
@@ -28,10 +30,10 @@ A record per branch lets a relaunch verify instead of starting over. It lives ou
 ```bash
 KEY=$(git rev-parse --abbrev-ref HEAD | tr '/' '-')
 REC="$(git rev-parse --git-common-dir)/code-review/$KEY.md"; mkdir -p "$(dirname "$REC")"
-snap() { i=$(mktemp); cp "$(git rev-parse --git-dir)/index" "$i"; GIT_INDEX_FILE="$i" git add -A >/dev/null; GIT_INDEX_FILE="$i" git write-tree; rm -f "$i"; }
+snap() { i=$(mktemp); cp "$(git rev-parse --git-dir)/index" "$i"; GIT_INDEX_FILE="$i" git add -A -- . ':(exclude,glob)**/.claude/agent-memory/**' >/dev/null; GIT_INDEX_FILE="$i" git write-tree; rm -f "$i"; }
 ```
 
-`snap` prints a tree id for the current working state, uncommitted and untracked files included. It leaves the real index untouched.
+`snap` prints a tree id for the current working state, uncommitted and untracked files included, agent memory files excluded. It leaves the real index untouched. The `/git-publish` gate computes the same tree to check that the review is current, so keep both definitions identical.
 
 Skip the record, both reading and writing, when HEAD is detached or when the prompt scopes you to a subset of the diff. A caller that splits the diff across reviewers owns the state.
 
@@ -54,7 +56,7 @@ verdict: Ship | Fix first
 2. Identify the code under review. Set `SNAP=$(snap)` and `BASE` to the base the prompt names, else `git merge-base main HEAD`:
    - Full review: `git diff $BASE $SNAP`, or the files the prompt names.
    - Verification: `git diff <snapshot> $SNAP -- $(git diff --name-only $BASE $SNAP)`. That delta is the only code under review. When `BASE` differs from the record's base, the branch was rebased: code that `git show $BASE:<file>` already contains is upstream, not under review.
-3. Read every guide that matches the changed files. Do not skip this step:
+3. Read every guide that matches the changed files. The Guide checks quote rules that only the guide holds:
    - `@nestjs/` imports: `~/.claude/guides/nestjs.md`
    - `@angular/` imports: `~/.claude/guides/angular.md`
    - `.py` files: `~/.claude/guides/python.md`
@@ -134,7 +136,7 @@ Any Critical or Major makes the verdict **Fix first**. None makes it **Ship**.
 
 ## Output format
 
-Omit any section with no entries.
+Omit any section with no entries. With no findings at all, the report is the heading, the Mode line and `Clean: all checked categories`.
 
 ```
 ## Code Review: Ship | Fix first (N blockers)

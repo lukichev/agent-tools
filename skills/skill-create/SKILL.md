@@ -24,7 +24,7 @@ If the conversation already holds the workflow ("turn this into a skill"), extra
 Resolve:
 1. What does the skill enable Claude to do?
 2. When does it trigger? Which user phrases and contexts?
-3. What is the output format?
+3. What is the output format? A skill that prints a summary follows `~/.claude/guides/output-style.md`.
 4. Which edge cases matter?
 
 ## Skill Anatomy
@@ -102,6 +102,16 @@ Good: `"Create a Jira ticket with standard format (title, Summary, AC, Dev Notes
 ### Explain the why
 
 State the reason behind a rule instead of a bare MUST or NEVER. Repeated ALWAYS or NEVER in capitals is a sign to reframe. Keep a hard constraint ("never replace an existing MR's title") in bold, with the reason beside it.
+
+Current models follow each instruction closely, so write the exact scope you want:
+
+- **"Never" means no exception.** Use it only for an action the skill must not take at all. Where the user keeps the decision, write "ask for approval before you drop a stash".
+- **Name the actions that need approval, and the routine steps that need none.** A broad rule such as "confirm before any change" holds back routine work.
+- **Narrow each stop condition.** "Stop at the first error" blocks work that a retry would finish. Say which failure ends the run, and what to do about the others.
+- **Give each formatting rule its scope.** "No Markdown" removes the lists and tables a report needs. Say which output the rule covers.
+- **Bound research by count, not by time.** "Read at most 5 pages" gives a stable result. A time limit makes the model stop a search early.
+- **Ask for evidence, not for the model's reasoning.** "Give the `path:line` that proves it" produces a checkable answer. A request to write out the reasoning in the reply can be declined.
+- **Delegate for a stated reason.** Each subagent adds cost. Say what the subagent adds, such as parallel work or a context that stays clean, and give the size at which the skill starts one.
 
 ### Use imperative form
 

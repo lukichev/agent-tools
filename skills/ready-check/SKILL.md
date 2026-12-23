@@ -1,88 +1,49 @@
 ---
 name: ready-check
-description: Pre-publish gate - fetches ticket ACs, checks implementation completeness, scans for debug artifacts, then runs a code review. Use before /git-publish. Use when the user wants to check if their work is ready, says "am I done?", "is this ready?", or "check before publishing".
+description: Optional status check after /qa-test - prints the publish gate: whether QA passed on the current code, whether the /code-check review is current and whether the diff adds debug code. /git-publish runs the same gate as its first step, so this skill is for a look at the status without publishing. Reads and reports only: it launches no review and changes no file. Use when the user wants to check if their work is ready, says "am I done?", "is this ready?", or "check before publishing".
 argument-hint: "<ticket ID, e.g. PROJ-1234>"
 disable-model-invocation: true
 ---
 
 # Ready Check
 
-Pre-publish gate. Verifies that the implementation is complete and clean before `/git-publish`.
+Optional: `/git-publish` runs this same gate as its first step and stops on a failure, so run `/ready-check` only to see the status without publishing. It answers one question: can `/git-publish` go ahead. It runs the deterministic gate and reports: the `/qa-test` report has no ❌ and no unaccepted ❓ and still matches the code, the `/code-check` review is current for this tree, and the diff adds no debug code. It launches no review, runs no test and edits no file, so it never changes what QA tested.
 
 ## Workflow
 
 ### 1. Detect the ticket ID
 
-The argument, else the current branch name (`PROJ-1234`), else `AskUserQuestion`.
+Follow `~/.claude/guides/ticket-id.md`.
 
-### 2. Get the diff
-
-```bash
-git diff main...HEAD --name-only    # list of changed files
-git diff main...HEAD                 # full diff for analysis
-```
-
-### 3. Research the ticket
-
-Launch the `atlassian-researcher` agent for the acceptance criteria, Dev Notes and linked tickets. Confluence off unless the user asks.
-
-No ticket ID, or no Atlassian MCP: skip steps 3 and 4 and note it in the summary.
-
-### 4. AC completeness
-
-Read `references/ac-coverage.md` and follow it with:
-
-- `TICKET` = the step 3 output
-- `DIFF` = `git diff main...HEAD`
-- `TREE` = `$(git rev-parse --show-toplevel)`
-
-**Gate:** all ACs ✅, say so and continue. Any ⚠️ or ❌, flag them and ask the user whether to continue.
-
-### 5. Migration applied locally
-
-Skip when the diff adds no migration.
-
-Every migration in the diff must already be applied to the local database. TypeORM records each applied migration as a row in the table named by `migrationsTableName` in the data source config. The `name` column holds the class name, so `1786964751641-CreateGuestDomain.ts` is stored as `CreateGuestDomain1786964751641`.
-
-Read the table name, database service, user, database and password from the project's `CLAUDE.md` or its compose file. Never hard-code them here.
-
-Pick the query by engine and substitute the project's values:
+### 2. Run the gate
 
 ```bash
-# Postgres
-docker compose exec -T <postgres-service> psql -U <user> -d <db> -t \
-  -c "SELECT name FROM <migrations-table> ORDER BY timestamp DESC LIMIT 20;"
-
-# MySQL
-docker compose exec -T <mysql-service> mysql -u <user> -p<password> <db> -N \
-  -e "SELECT name FROM <migrations-table> ORDER BY timestamp DESC LIMIT 20;"
+sh ~/.claude/skills/git-publish/references/gate.sh <TICKET>
 ```
 
-**Hard gate.** A migration with no row blocks publishing. Say which migration is missing and stop. Do not ask whether to continue, and do not run `/git-publish`. An unapplied migration never ran, so nothing proves it runs or that the entities match its schema.
+`<TICKET>` is the ID from step 1, or `-` when there is none. Run nothing else.
 
-Also confirm the row's `name` matches the class name in the file. A mismatch means the file was renamed after it ran, so the row points at a class that no longer exists.
+### 3. Summary
 
-### 6. Debug artifact scan
+Print it by `~/.claude/guides/output-style.md`. Each gate line is a row: `PASS` `passed`, `ASK` `unverified`, `FAIL` **FAILED**, with the line's text in Detail. An `INFO` line becomes a `**Note:**` line.
 
-Read `references/debug-artifacts.md` and follow it with `DIFF` = `git diff main...HEAD`.
+```markdown
+## Ready Check - PROJ-1234
 
-### 7. Code review
+All 3 passed
 
-Launch the `code-reviewer` agent once with the changed files from step 2 and the diff, so it reviews only what changed. When the branch already has a review record, the agent verifies the prior blockers and reviews only the code changed since. Never relaunch it within this run.
+| Gate | Result | Detail |
+| --- | --- | --- |
+| QA | passed | no failed or open unverified line, matches the code |
+| Review | passed | Ship on the current code |
+| Debug | passed | no debug lines added |
 
-### 8. Summary
-
-Omit the Migrations line when the diff adds none:
-
+Next: /git-publish
 ```
-## Ready Check Summary
 
-Ticket: PROJ-XXXX - <title>
+The last line is the first rule that matches:
 
-AC Completeness:  ✅ 3/3 done
-Migrations:       ✅ Applied locally / ⛔ NOT applied - publishing blocked
-Debug Artifacts:  ✅ Clean
-Code Review:      ✅ Ship / ⛔ Fix first - N blockers
-
-→ Ready to /git-publish  OR  → Fix the above before publishing
-```
+- A `review` line that is not `PASS`: `Next: Run /code-check first (it verifies only the delta). A change to product code makes QA stale: run /qa-test after it.`
+- A `qa` line that is not `PASS`: `Next: Run /qa-test (a later round re-tests only the lines the new changes touch).`
+- A `debug` line that is not `PASS`: `Next: Remove the debug lines, or confirm that they are intended.`
+- Everything `PASS`: `Next: /git-publish`.

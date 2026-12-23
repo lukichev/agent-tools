@@ -23,55 +23,56 @@ Read `~/.claude/guides/glab-api.md` before you call `glab`.
 Reuse the `diff_refs` from the `/mr-review`. Fetch them only when absent:
 
 ```bash
-glab api "projects/:fullpath/merge_requests/<MR_IID>" | jq '.diff_refs'
+glab api "projects/:fullpath/merge_requests/<MR_IID>" | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps(d["diff_refs"]))'
 ```
 
-### 3. Get the host and token
-
-```bash
-git remote get-url origin
-glab auth status -t 2>&1 | grep "Token:"
-```
-
-### 4. Write the comment text
+### 3. Write the comment text
 
 See [Comment Style](#comment-style).
 
-### 5. Post each comment
+### 4. Post each comment
 
-Use `curl` against the Discussions API. Never `glab api -f`: its form fields do not nest the `position` object, so the comment posts as a general MR comment.
+Send the body as JSON with `--input`, so `glab` handles the token. Never read or print the token. Never use `-f`: its form fields do not nest the `position` object, so the comment posts as a general MR comment.
 
 ```bash
-curl -s --request POST \
-  --header "PRIVATE-TOKEN: <token>" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "body": "Comment text here (supports markdown)",
-    "position": {
-      "base_sha": "<from diff_refs.base_sha>",
-      "start_sha": "<from diff_refs.start_sha>",
-      "head_sha": "<from diff_refs.head_sha>",
-      "position_type": "text",
-      "old_path": "<file path>",
-      "new_path": "<file path>",
-      "old_line": null,
-      "new_line": <line number in new file>
-    }
-  }' \
-  "https://<gitlab-host>/api/v4/projects/<URL-encoded-project>/merge_requests/<MR_IID>/discussions"
+glab api --method POST "projects/:fullpath/merge_requests/<MR_IID>/discussions" \
+  --header "Content-Type: application/json" --input - <<'EOF'
+{
+  "body": "Comment text here (supports markdown)",
+  "position": {
+    "base_sha": "<from diff_refs.base_sha>",
+    "start_sha": "<from diff_refs.start_sha>",
+    "head_sha": "<from diff_refs.head_sha>",
+    "position_type": "text",
+    "old_path": "<file path>",
+    "new_path": "<file path>",
+    "old_line": null,
+    "new_line": <line number in new file>
+  }
+}
+EOF
 ```
 
-### 6. Verify each post
+### 5. Verify each post
 
 Check `notes[0].type` in the response. `"DiffNote"` is an inline comment. `null` means it posted as a general MR comment: warn the user and skip it. Never repost it as a general comment.
 
-### 7. Confirm
+### 6. Summary
 
-```
-Posted 3 inline comments to MR !42:
-  [1] src/auth/login.service.ts:42 - security
-  [3] src/jobs/worker.ts:18 - performance
-  [5] src/utils/parse.ts:7 - bug
+Print it by `~/.claude/guides/output-style.md`:
+
+```markdown
+## MR Comment - !42
+
+2 passed, 1 failed
+
+| Comment | Result | Detail |
+| --- | --- | --- |
+| [1] security | passed | `src/auth/login.service.ts:42` |
+| [3] performance | passed | `src/jobs/worker.ts:18` |
+| [5] bug | **FAILED** | posted as a general comment |
+
+Done: the inline comments are on !42
 ```
 
 ## Comment Style

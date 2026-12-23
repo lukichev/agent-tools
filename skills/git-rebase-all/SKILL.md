@@ -56,24 +56,26 @@ Each subagent prompt must be self-contained.
 > Rebase MR !<iid> (`<sourceBranch>` → `<targetBranch>`) via GitLab server-side rebase.
 >
 > 1. `glab api --method PUT "projects/:fullpath/merge_requests/<iid>/rebase"`
-> 2. Poll every 5s, **max 60 attempts (5 minutes)**: `glab api "projects/:fullpath/merge_requests/<iid>?include_rebase_in_progress=true" | jq '{rebase_in_progress, merge_error, sha}'`. Two `glab` limits (it is not `gh`): the `--jq` flag is unsupported, so pipe through `jq`. The `rebase_in_progress` field is omitted unless `?include_rebase_in_progress=true` is in the query string (without it the field reads `null`, never `false`). Done when `rebase_in_progress` is not `true` (`false` or `null`). Failed if `merge_error` is set. **Timed out** if the cap is reached while still in progress.
+> 2. Poll every 5s, **max 60 attempts (5 minutes)**: `glab api "projects/:fullpath/merge_requests/<iid>?include_rebase_in_progress=true" | python3 -c 'import json,sys;d=json.load(sys.stdin,strict=False);print(json.dumps({k:d.get(k) for k in ("rebase_in_progress","merge_error","sha")}))'`. Two `glab` limits (it is not `gh`): the `--jq` flag is unsupported, and `jq` fails on raw control characters, so parse with `python3`. The `rebase_in_progress` field is omitted unless `?include_rebase_in_progress=true` is in the query string (without it the field reads `null`, never `false`). Done when `rebase_in_progress` is not `true` (`false` or `null`). Failed if `merge_error` is set. **Timed out** if the cap is reached while still in progress.
 > 3. Report: rebased with the new SHA (the `sha` field), the failure reason, or `timed out after 5 minutes`.
 
 **Local rebase prompt (has conflicts):**
 
 > You are in an isolated worktree. Rebase `<sourceBranch>` onto `<targetBranch>`. Branches are fetched.
 >
-> 1. `git checkout <sourceBranch>`
+> 1. `git checkout --detach origin/<sourceBranch>`, then note `START=$(git rev-parse HEAD)`. Never check out the local branch: it can be stale or checked out in another worktree.
 > 2. If `git merge-base --is-ancestor origin/<targetBranch> HEAD`, report "up to date" and stop.
 > 3. Inspect `git log --oneline origin/<targetBranch>..HEAD`. If foreign commits are present (parent branch squash-merged into target):
->    `git rebase --onto origin/<targetBranch> <first-own-commit>~1 <sourceBranch>`
+>    `git rebase --onto origin/<targetBranch> <first-own-commit>~1`
 >    Otherwise: `git rebase origin/<targetBranch>`
 > 4. Resolve conflicts (read, fix, `git add`, `git rebase --continue`). If the conflicts cannot be resolved, `git rebase --abort` and report failure.
-> 5. `git push --force-with-lease origin <sourceBranch>`
+> 5. `git push --force-with-lease=<sourceBranch>:$START origin HEAD:<sourceBranch>`. A rejected push means the remote moved: report it, never retry with a new lease.
 >
 > Report: pushed, up to date, conflicts resolved and pushed, or the failure reason.
 
 ### 6. Report
+
+Print `## Git Rebase All - <n> MRs`, a status line (`<n> rebased, <n> conflicts resolved, <n> failed, <n> skipped`) and the table below as a markdown table, by `~/.claude/guides/output-style.md`:
 
 ```
 | MR    | Branch    | Target    | Wave | Reason          | Result                  |

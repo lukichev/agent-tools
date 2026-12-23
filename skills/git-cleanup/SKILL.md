@@ -174,9 +174,21 @@ On approval, per memory: delete the file or the `<TICKET-ID>/` directory, delete
 
 The `code-reviewer` agent keeps one review record per branch in `$(git rev-parse --git-common-dir)/code-review/<branch>.md`, with `/` in the branch name replaced by `-`. Delete each record whose branch no longer exists. A record is review state, not a memory, so it needs no confirmation.
 
+## Step 7 - Scratch folders for finished tickets
+
+`/qa-test` and `/postman-export` write to `.claude/scratch/<TICKET>/`. Skip the step when `.claude/scratch/` does not exist.
+
+A folder is a candidate when its name is a ticket ID that is not in `LIVE` from Step 6. `LIVE` holds IDs without the hyphen, so compare the folder name in the same form:
+
+```bash
+echo "$LIVE" | grep -qx "$(printf '%s' <folder> | tr -d '-' | tr '[:lower:]' '[:upper:]')" || echo candidate
+```
+
+A folder whose `qa/ledger.md` has a row not marked restored is never a candidate: report it. The delete has no undo, so list each candidate with its `du -sh` size and confirm with `AskUserQuestion`, defaulting to keep.
+
 ## Summary
 
-Close with a table of every item and its disposition:
+Close with `## Git Cleanup`, a status line (`<n> removed, <n> kept`) and a markdown table of every item and its disposition, by `~/.claude/guides/output-style.md`:
 
 ```
 | Item                        | Type      | Action                  | Why                                  |

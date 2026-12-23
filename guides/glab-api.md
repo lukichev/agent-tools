@@ -1,18 +1,20 @@
 # glab and GitLab API Reference
 
-Shared by `git-rebase`, `git-rebase-all`, `mr-review`, `mr-status-check` and `mr-comment`. Ignore an item here and the result is wrong. `glab` is not `gh`.
+Shared by every skill that calls `glab`. Ignore an item here and the result is wrong. `glab` is not `gh`.
 
 ## Command and flag limits
 
 | Limit | What to do instead |
 | --- | --- |
-| `--jq` is unsupported and returns empty | Pipe raw JSON to `jq` or `python3` |
+| `--jq` is unsupported and returns empty | Pipe raw JSON to `python3` (see below) |
 | `glab mr diff <IID>` has no `--name-only` | Take the file list from the diffs API |
 | Default page size is 20, so a busy MR truncates without an error | Add `per_page=100` to every list endpoint |
 
 ## Fields that need a query parameter
 
 `rebase_in_progress` is omitted unless `?include_rebase_in_progress=true` is in the query string. Without it the field reads `null`, never `false`, so a poll reports success at once.
+
+In a poll loop, stop on an HTTP 4xx. Treat only network errors and empty output as "still in progress".
 
 ## Discussions carry activity entries
 
@@ -43,13 +45,13 @@ Decide from `detailed_merge_status`, not `has_conflicts`:
 
 ## Inline comments need the Discussions API
 
-The `-f` form fields of `glab api` do not nest the `position` object, so the comment posts as a general MR comment. Use `curl` against the Discussions API, then confirm `notes[0].type` is `DiffNote`.
+The `-f` form fields of `glab api` do not nest the `position` object, so the comment posts as a general MR comment. Send the JSON body to the Discussions API with `glab api --input - --header "Content-Type: application/json"`, then confirm `notes[0].type` is `DiffNote`.
 
-## jq breaks on payloads with raw control characters
+## Parse JSON with python3, never jq
 
 A description with raw control characters makes `jq` fail with "Invalid string: control characters ... must be escaped" and return empty output. A poll loop then reads an empty `rebase_in_progress` and reports a false "done".
 
-Parse with `python3` when a payload may hold such text:
+Parse every `glab` response with `python3` and `strict=False`:
 
 ```bash
 glab api "projects/:fullpath/merge_requests/<iid>?include_rebase_in_progress=true" \
